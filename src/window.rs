@@ -17,11 +17,12 @@ use crate::session;
 use crate::settings::Settings;
 use crate::sidebar::{self, Sidebar};
 use crate::speed::Speed;
+use crate::suggest::Suggestions;
 use crate::templates;
 use crate::{tr, trn};
 use adw::prelude::*;
 use gtk::{gdk, gio, glib, pango};
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::{Rc, Weak};
 use std::sync::Arc;
@@ -76,6 +77,7 @@ pub struct Window {
     crumbs: gtk::Box,
     crumb_scroll: gtk::ScrolledWindow,
     path_entry: gtk::Entry,
+    suggestions: OnceCell<Rc<Suggestions>>,
     search: gtk::SearchEntry,
     needs_selection: Vec<gtk::Button>,
     /// No sirven en Inicio, que no es una carpeta.
@@ -320,6 +322,7 @@ impl Window {
                 crumbs,
                 crumb_scroll,
                 path_entry,
+                suggestions: OnceCell::new(),
                 search,
                 needs_selection: vec![cut.clone(), copy.clone(), trash.clone()],
                 needs_folder: [new_button.clone(), paste.clone()],
@@ -493,11 +496,26 @@ impl Window {
                 this.go_to_typed(&entry.text());
             }
         });
+        let (resolve, hidden, open) = (self.me.clone(), self.show_hidden.clone(), self.me.clone());
+        let suggestions = Suggestions::attach(
+            &self.path_entry,
+            move |typed| resolve.upgrade().map(|this| this.typed_path(typed)).unwrap_or_default(),
+            move || hidden.get(),
+            move |text| {
+                if let Some(this) = open.upgrade() {
+                    this.go_to_typed(text);
+                }
+            },
+        );
+        let _ = self.suggestions.set(suggestions);
         let leave = gtk::EventControllerFocus::new();
         let weak = self.me.clone();
         leave.connect_leave(move |_| {
             if let Some(this) = weak.upgrade() {
                 this.address.set_visible_child_name("crumbs");
+                if let Some(suggestions) = this.suggestions.get() {
+                    suggestions.hide();
+                }
             }
         });
         self.path_entry.add_controller(leave);
@@ -890,6 +908,18 @@ impl Window {
             button.set_valign(gtk::Align::Center);
             let target = step.to_owned();
             self.on(&button, move |w| w.pane().navigate(target.clone()));
+            let middle = gtk::GestureClick::builder().button(gdk::BUTTON_MIDDLE).build();
+            let (weak, target) = (self.me.clone(), step.to_owned());
+            middle.connect_released(move |_, _, _, _| {
+                if let Some(this) = weak.upgrade() {
+                    this.add_tab(target.clone());
+                }
+            });
+            button.add_controller(middle);
+            if !home::is_page(step) {
+                let (weak, target) = (self.me.clone(), step.to_owned());
+                button.add_controller(drop_target(move || Some((weak.upgrade()?.pane(), target.clone()))));
+            }
             self.crumbs.append(&button);
         }
 
@@ -939,14 +969,17 @@ impl Window {
 
     fn edit_path(&self) {
         let path = if self.pane().is_home() { glib::home_dir() } else { self.pane().path() };
-        self.path_entry.set_text(&path.to_string_lossy());
+        match self.suggestions.get() {
+            Some(suggestions) => suggestions.set_text(&path.to_string_lossy()),
+            None => self.path_entry.set_text(&path.to_string_lossy()),
+        }
         self.address.set_visible_child_name("entry");
         self.path_entry.grab_focus();
         self.path_entry.select_region(0, -1);
     }
 
-    fn go_to_typed(self: &Rc<Self>, text: &str) {
-        let text = text.trim();
+    /// La ruta que nombra un texto escrito en el campo, relativa a la carpeta abierta.
+    fn typed_path(&self, text: &str) -> PathBuf {
         let path = match text.strip_prefix('~') {
             Some(rest) => glib::home_dir().join(rest.trim_start_matches('/')),
             None if text.starts_with("file://") => gio::File::for_uri(text).path().unwrap_or_default(),
@@ -964,6 +997,12 @@ impl Window {
                 other => clean.push(other),
             }
         }
+        clean
+    }
+
+    fn go_to_typed(self: &Rc<Self>, text: &str) {
+        let text = text.trim();
+        let clean = self.typed_path(text);
         if clean.is_dir() {
             self.pane().navigate(clean);
             self.address.set_visible_child_name("crumbs");

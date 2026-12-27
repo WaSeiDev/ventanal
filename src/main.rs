@@ -18,6 +18,7 @@ mod session;
 mod settings;
 mod sidebar;
 mod speed;
+mod suggest;
 mod templates;
 mod thumbs;
 mod window;

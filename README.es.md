@@ -23,6 +23,8 @@ de Windows.
 - **Copiar y mover** con velocidad, tiempo restante y el archivo por el que va.
 - **Accesos directos** (enlaces simbólicos) desde el menú contextual.
 - **Renombrar varios a la vez** (`F2`): buscar y reemplazar o numerar, viendo antes cómo queda.
+- **Barra de ruta:** clic central para abrir en otra pestaña, soltar archivos encima y sugerencias
+  al escribir.
 - **Plantillas:** «Nuevo» ofrece los archivos de tu carpeta Plantillas.
 - **Papelera**, también la de otros discos, y deshacer.
 - **Discos y USB** en el panel lateral, y «Mostrar en carpeta» desde otros programas.
@@ -134,6 +136,7 @@ Para añadir un idioma, por ejemplo francés:
 | `src/templates.rs` | Plantillas del menú «Nuevo» |
 | `src/rename.rs`, `rename_dialog.rs` | Renombrar varios elementos a la vez |
 | `src/session.rs` | Pestañas que se recuperan al volver a abrir |
+| `src/suggest.rs` | Sugerencias al escribir una ruta |
 | `src/style.css` | Todo el aspecto visual |
 
 ## Licencia

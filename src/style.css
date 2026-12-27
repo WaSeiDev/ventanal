@@ -127,6 +127,9 @@ popover.w11-menu > contents {
   border: 1px solid var(--w-line); padding: 4px; min-width: 240px;
 }
 .w11-menu separator { margin: 4px 0; }
+.w11-menu list { background: transparent; }
+.w11-menu row { padding: 6px 10px; border-radius: 4px; }
+.w11-menu row:selected { background: var(--w-select); color: var(--w-text); }
 .w11-menu .quick-row { padding: 2px 4px; }
 .ventanal .w11-menu button.flat.menu-item { padding: 0 10px; min-height: 32px; }
 .w11-menu .shortcut { color: var(--w-text2); font-size: 12px; }

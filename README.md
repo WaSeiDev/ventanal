@@ -22,6 +22,7 @@ you come from Windows. *Ventanal* is Spanish for a large window.
 - **Copy and move** showing speed, time left and the current file.
 - **Shortcuts** (symbolic links) from the context menu.
 - **Batch rename** (`F2`): find and replace or number, with a preview of the result.
+- **Path bar:** middle-click to open in a new tab, drop files onto it and get suggestions as you type.
 - **Templates:** "New" offers the files in your Templates folder.
 - **Recycle bin**, including those of other disks, and undo.
 - **Disks and USB drives** in the sidebar, and "Show in folder" from other programs.
