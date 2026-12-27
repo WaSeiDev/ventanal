@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1f7a8c"/>
+      <stop offset=".62" stop-color="#7cc6b8"/>
+      <stop offset="1" stop-color="#ffe3a3"/>
+    </linearGradient>
+    <clipPath id="hueco"><path d="M14 52V27a18 18 0 0 1 36 0v25z"/></clipPath>
+  </defs>
+  <path d="M8 54V27a24 24 0 0 1 48 0v27z" fill="#a8452c"/>
+  <path d="M10.5 54V27a21.5 21.5 0 0 1 43 0v27z" fill="#d9683f"/>
+  <g clip-path="url(#hueco)">
+    <path d="M14 9h36v43H14z" fill="url(#cielo)"/>
+    <circle cx="32" cy="38" r="4.6" fill="#ffb52e"/>
+    <path d="M14 43c7-3 12 1 18 2s12-3 18-4v11H14z" fill="#2f6b4f"/>
+  </g>
+  <g fill="none" stroke="#fff4e2" stroke-width="2.6">
+    <path d="M14 27h36M26 27v25M38 27v25"/>
+    <path d="M26 27a6 6 0 0 1 12 0M32 21V9M27.8 22.8l-8.5-8.5M36.2 22.8l8.5-8.5"/>
+    <path d="M14 52V27a18 18 0 0 1 36 0v25z"/>
+  </g>
+  <rect x="5" y="52" width="54" height="6" rx="2" fill="#8a3521"/>
+</svg>

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Ventanal
+GenericName=Explorador de archivos
+GenericName[en]=File Explorer
+Comment=Explorador de archivos con pestañas, vista previa y miniaturas
+Comment[en]=File explorer with tabs, previews and thumbnails
+Exec=ventanal %U
+Icon=dev.waseidel.Ventanal
+Terminal=false
+Categories=System;FileTools;FileManager;GTK;
+MimeType=inode/directory;
+StartupWMClass=dev.waseidel.Ventanal

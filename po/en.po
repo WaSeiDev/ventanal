@@ -1,0 +1,962 @@
+# English translation of Ventanal.
+msgid ""
+msgstr ""
+"Project-Id-Version: ventanal\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-27 21:14+0100\n"
+"PO-Revision-Date: 2026-12-27 21:00+0100\n"
+"Last-Translator: \n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/archive.rs
+msgid "La contraseña no puede tener saltos de línea."
+msgstr "The password can't contain line breaks."
+
+#: src/archive.rs
+msgid "En ZIP la contraseña no puede llevar tildes ni «ñ». En 7-Zip sí."
+msgstr ""
+"ZIP passwords can't contain accented or special letters. 7-Zip ones can."
+
+#: src/archive.rs src/ops.rs
+#, rust-format
+msgid "«{name}»: {reason}"
+msgstr "“{name}”: {reason}"
+
+#: src/archive.rs src/ops.rs
+msgid "no queda espacio en el disco"
+msgstr "there's no space left on the disk"
+
+#: src/archive.rs
+msgid "formato no reconocido"
+msgstr "unrecognized format"
+
+#: src/archive.rs
+msgid "está vacío"
+msgstr "it's empty"
+
+#: src/archive.rs
+msgid "no se pudo cifrar"
+msgstr "it couldn't be encrypted"
+
+#: src/archive.rs
+msgid "GZIP solo admite un archivo; usa TAR + GZIP"
+msgstr "GZIP only holds one file; use TAR + GZIP"
+
+#: src/archive.rs
+#, rust-format
+msgid "un elemento es un enlace a «{path}»; comprime ese"
+msgstr "one item is a link to “{path}”; compress that instead"
+
+#: src/archive.rs
+#, rust-format
+msgid "falta un programa: instala el paquete «{package}»"
+msgstr "a program is missing: install the “{package}” package"
+
+#: src/archive.rs
+msgid "el sistema no permite aislar el programa que lo hace (bwrap)"
+msgstr "the system doesn't allow isolating the program that does it (bwrap)"
+
+#: src/archive.rs
+#, rust-format
+msgid "terminado, pero con avisos: {error}"
+msgstr "finished, but with warnings: {error}"
+
+#: src/archive.rs
+msgid "terminado, pero algunos archivos no se pudieron leer"
+msgstr "finished, but some files couldn't be read"
+
+#: src/archive.rs
+msgid "no tienes permiso para algún archivo"
+msgstr "you don't have permission for some file"
+
+#: src/archive.rs
+msgid "hay dos elementos con el mismo nombre"
+msgstr "two items have the same name"
+
+#: src/archive.rs
+msgid "está dañado o no es de ese formato"
+msgstr "it's damaged or isn't in that format"
+
+#: src/archive.rs
+msgid "usa un método de compresión que 7-Zip no admite"
+msgstr "it uses a compression method 7-Zip doesn't support"
+
+#: src/archive.rs
+msgid "falta alguna de sus partes"
+msgstr "some of its parts are missing"
+
+#: src/archive.rs
+msgid "está dañado"
+msgstr "it's damaged"
+
+#: src/archive.rs
+msgid "está incompleto"
+msgstr "it's incomplete"
+
+#: src/archive.rs
+msgid "no se pudo completar"
+msgstr "it couldn't be completed"
+
+#: src/entry.rs
+msgid "Carpeta de archivos"
+msgstr "File folder"
+
+#: src/entry.rs
+msgid ","
+msgstr "."
+
+#: src/entry.rs
+msgid "%d/%m/%Y %H:%M"
+msgstr "%x %H:%M"
+
+#: src/entry.rs src/sidebar.rs src/window.rs
+msgid "Inicio"
+msgstr "Home"
+
+#: src/entry.rs
+msgid "Carpeta personal"
+msgstr "Personal folder"
+
+#: src/entry.rs src/sidebar.rs
+msgid "Papelera"
+msgstr "Recycle Bin"
+
+#: src/entry.rs src/sidebar.rs
+msgid "Disco local (/)"
+msgstr "Local Disk (/)"
+
+#: src/group.rs
+msgid "Agrupar por fecha"
+msgstr "Group by date"
+
+#: src/group.rs
+msgid "Agrupar por tipo"
+msgstr "Group by type"
+
+#: src/group.rs
+msgid "Agrupar por tamaño"
+msgstr "Group by size"
+
+#: src/group.rs
+msgid "Más adelante"
+msgstr "Later"
+
+#: src/group.rs
+msgid "Hoy"
+msgstr "Today"
+
+#: src/group.rs
+msgid "Ayer"
+msgstr "Yesterday"
+
+#: src/group.rs
+msgid "Esta semana"
+msgstr "Earlier this week"
+
+#: src/group.rs
+msgid "La semana pasada"
+msgstr "Last week"
+
+#: src/group.rs
+msgid "Este mes"
+msgstr "Earlier this month"
+
+#: src/group.rs
+msgid "El mes pasado"
+msgstr "Last month"
+
+#: src/group.rs
+msgid "Este año"
+msgstr "Earlier this year"
+
+#: src/group.rs
+msgid "Hace mucho tiempo"
+msgstr "A long time ago"
+
+#: src/group.rs
+msgid "Carpetas"
+msgstr "Folders"
+
+#: src/group.rs
+msgid "Gigantesco (más de 4 GB)"
+msgstr "Gigantic (over 4 GB)"
+
+#: src/group.rs
+msgid "Enorme (1 - 4 GB)"
+msgstr "Huge (1 - 4 GB)"
+
+#: src/group.rs
+msgid "Grande (128 MB - 1 GB)"
+msgstr "Large (128 MB - 1 GB)"
+
+#: src/group.rs
+msgid "Mediano (1 - 128 MB)"
+msgstr "Medium (1 - 128 MB)"
+
+#: src/group.rs
+msgid "Pequeño (16 KB - 1 MB)"
+msgstr "Small (16 KB - 1 MB)"
+
+#: src/group.rs
+msgid "Diminuto (0 - 16 KB)"
+msgstr "Tiny (0 - 16 KB)"
+
+#: src/group.rs
+msgid "Vacío"
+msgstr "Empty"
+
+#: src/ops.rs
+msgid "Operación cancelada"
+msgstr "Operation canceled"
+
+#: src/ops.rs
+msgid " - copia"
+msgstr " - Copy"
+
+#: src/ops.rs
+msgid "es un archivo especial y no se puede copiar"
+msgstr "it's a special file and can't be copied"
+
+#: src/ops.rs
+msgid "el destino tiene ese nombre, pero uno es carpeta y el otro archivo"
+msgstr ""
+"the destination has that name, but one is a folder and the other a file"
+
+#: src/ops.rs
+msgid "ruta no válida"
+msgstr "invalid path"
+
+#: src/ops.rs
+msgid "no se puede poner una carpeta dentro de sí misma"
+msgstr "a folder can't be placed inside itself"
+
+#: src/ops.rs
+msgid "no tienes permiso"
+msgstr "you don't have permission"
+
+#: src/ops.rs
+msgid "ya no existe"
+msgstr "it no longer exists"
+
+#: src/ops.rs
+msgid "ya existe un elemento con ese nombre"
+msgstr "an item with that name already exists"
+
+#: src/ops.rs
+msgid "el disco es de solo lectura"
+msgstr "the disk is read-only"
+
+#: src/ops.rs
+msgid "no se conoce su ubicación original"
+msgstr "its original location is unknown"
+
+#: src/ops.rs
+msgid "su ubicación original está fuera de su disco"
+msgstr "its original location is outside its disk"
+
+#: src/ops.rs
+msgid "Escribe un nombre."
+msgstr "Enter a name."
+
+#: src/ops.rs
+msgid "Ese nombre está reservado."
+msgstr "That name is reserved."
+
+#: src/ops.rs
+msgid "El nombre no puede contener «/»."
+msgstr "The name can't contain “/”."
+
+#: src/ops.rs
+msgid "El nombre es demasiado largo."
+msgstr "The name is too long."
+
+#: src/pane.rs src/window.rs
+msgid "Detalles"
+msgstr "Details"
+
+#: src/pane.rs
+msgid "Iconos medianos"
+msgstr "Medium icons"
+
+#: src/pane.rs src/window.rs
+msgid "Iconos grandes"
+msgstr "Large icons"
+
+#: src/pane.rs
+msgid "Iconos muy grandes"
+msgstr "Extra large icons"
+
+#: src/pane.rs
+msgid "Acceso rápido"
+msgstr "Quick access"
+
+#: src/pane.rs
+msgid "Recientes"
+msgstr "Recent"
+
+#: src/pane.rs
+msgid "Error interno al leer la carpeta"
+msgstr "Internal error while reading the folder"
+
+#: src/pane.rs
+#, rust-format
+msgid ""
+"No se puede abrir esta carpeta\n"
+"{error}"
+msgstr ""
+"This folder can't be opened\n"
+"{error}"
+
+#: src/pane.rs
+msgid "Aquí aparecerán los archivos que abras."
+msgstr "Files you open will show up here."
+
+#: src/pane.rs
+msgid "Esta carpeta está vacía."
+msgstr "This folder is empty."
+
+#: src/pane.rs
+msgid "Buscando…"
+msgstr "Searching…"
+
+#: src/pane.rs
+msgid "Ningún elemento coincide con la búsqueda."
+msgstr "No items match your search."
+
+#: src/pane.rs
+msgid "Buscando en subcarpetas…"
+msgstr "Searching subfolders…"
+
+#: src/pane.rs
+#, rust-format
+msgid "Hay más de {max} resultados: precisa la búsqueda"
+msgstr "There are more than {max} results: narrow your search"
+
+#: src/pane.rs
+msgid "Último uso"
+msgstr "Last used"
+
+#: src/pane.rs
+msgid "Fecha de modificación"
+msgstr "Date modified"
+
+#: src/pane.rs src/window.rs
+msgid "Nombre"
+msgstr "Name"
+
+#: src/pane.rs src/window.rs
+msgid "Tamaño"
+msgstr "Size"
+
+#: src/pane.rs src/window.rs
+msgid "Tipo"
+msgstr "Type"
+
+#: src/pane.rs src/window.rs
+msgid "Ubicación"
+msgstr "Location"
+
+#: src/preview.rs
+msgid "Página anterior"
+msgstr "Previous page"
+
+#: src/preview.rs
+msgid "Página siguiente"
+msgstr "Next page"
+
+#: src/preview.rs
+#, rust-format
+msgid "Página {page} de {pages}"
+msgstr "Page {page} of {pages}"
+
+#: src/preview.rs src/window.rs
+#, rust-format
+msgid "{n} elemento seleccionado"
+msgid_plural "{n} elementos seleccionados"
+msgstr[0] "{n} item selected"
+msgstr[1] "{n} items selected"
+
+#: src/preview.rs
+msgid "Selecciona un archivo para obtener una vista previa."
+msgstr "Select a file to preview."
+
+#: src/preview.rs
+msgid "Selecciona un solo archivo para obtener una vista previa."
+msgstr "Select a single file to preview."
+
+#: src/preview.rs
+#, rust-format
+msgid "Dimensiones: {w} × {h}"
+msgstr "Dimensions: {w} × {h}"
+
+#: src/preview.rs
+#, rust-format
+msgid "Tamaño: {size}"
+msgstr "Size: {size}"
+
+#: src/preview.rs
+#, rust-format
+msgid "Modificado: {date}"
+msgstr "Modified: {date}"
+
+#: src/preview.rs
+msgid "Cargando…"
+msgstr "Loading…"
+
+#: src/preview.rs
+msgid "[Solo se muestra el principio del archivo]"
+msgstr "[Only the beginning of the file is shown]"
+
+#: src/preview.rs
+msgid "El archivo está vacío."
+msgstr "The file is empty."
+
+#: src/preview.rs
+msgid "No hay vista previa disponible."
+msgstr "No preview available."
+
+#: src/sidebar.rs
+msgid "Este equipo"
+msgstr "This PC"
+
+#: src/sidebar.rs
+msgid "Expulsar"
+msgstr "Eject"
+
+#: src/sidebar.rs
+msgid "Sin montar: pulsa para montarlo y abrirlo"
+msgstr "Not mounted: click to mount and open it"
+
+#: src/window.rs
+msgid "Explorador de archivos"
+msgstr "File Explorer"
+
+#: src/window.rs
+msgid "Nueva pestaña (Ctrl+T)"
+msgstr "New tab (Ctrl+T)"
+
+#: src/window.rs
+msgid "Minimizar"
+msgstr "Minimize"
+
+#: src/window.rs
+msgid "Maximizar"
+msgstr "Maximize"
+
+#: src/window.rs
+msgid "Cerrar"
+msgstr "Close"
+
+#: src/window.rs
+msgid "Atrás (Alt+Izquierda)"
+msgstr "Back (Alt+Left)"
+
+#: src/window.rs
+msgid "Adelante (Alt+Derecha)"
+msgstr "Forward (Alt+Right)"
+
+#: src/window.rs
+msgid "Subir un nivel (Alt+Arriba)"
+msgstr "Up one level (Alt+Up)"
+
+#: src/window.rs
+msgid "Actualizar (F5)"
+msgstr "Refresh (F5)"
+
+#: src/window.rs
+msgid "Nuevo"
+msgstr "New"
+
+#: src/window.rs
+msgid "Cortar (Ctrl+X)"
+msgstr "Cut (Ctrl+X)"
+
+#: src/window.rs
+msgid "Copiar (Ctrl+C)"
+msgstr "Copy (Ctrl+C)"
+
+#: src/window.rs
+msgid "Pegar (Ctrl+V)"
+msgstr "Paste (Ctrl+V)"
+
+#: src/window.rs
+msgid "Cambiar nombre (F2)"
+msgstr "Rename (F2)"
+
+#: src/window.rs
+msgid "Eliminar (Supr)"
+msgstr "Delete (Del)"
+
+#: src/window.rs
+msgid "Ordenar"
+msgstr "Sort"
+
+#: src/window.rs
+msgid "Ver"
+msgstr "View"
+
+#: src/window.rs
+msgid "Panel de vista previa (Alt+P)"
+msgstr "Preview pane (Alt+P)"
+
+#: src/window.rs
+msgid "Carpeta"
+msgstr "Folder"
+
+#: src/window.rs
+msgid "Ctrl+Mayús+N"
+msgstr "Ctrl+Shift+N"
+
+#: src/window.rs
+msgid "Documento de texto"
+msgstr "Text document"
+
+#: src/window.rs
+msgid "Hay operaciones en curso"
+msgstr "Operations in progress"
+
+#: src/window.rs
+msgid "Si cierras ahora se cancelarán. Lo que ya se haya copiado se conserva."
+msgstr ""
+"If you close now they will be canceled. Anything already copied is kept."
+
+#: src/window.rs
+msgid "Cancelar y cerrar"
+msgstr "Cancel and close"
+
+#: src/window.rs
+msgid "Seguir copiando"
+msgstr "Keep copying"
+
+#: src/window.rs
+msgid "Cerrar pestaña (Ctrl+W)"
+msgstr "Close tab (Ctrl+W)"
+
+#: src/window.rs
+#, rust-format
+msgid "Buscar en {folder}"
+msgstr "Search {folder}"
+
+#: src/window.rs
+#, rust-format
+msgid "{size} libres"
+msgstr "{size} free"
+
+#: src/window.rs
+#, rust-format
+msgid "{n} elemento"
+msgid_plural "{n} elementos"
+msgstr[0] "{n} item"
+msgstr[1] "{n} items"
+
+#: src/window.rs
+#, rust-format
+msgid "No se encuentra «{name}»"
+msgstr "“{name}” wasn't found"
+
+#: src/window.rs
+msgid "Ascendente"
+msgstr "Ascending"
+
+#: src/window.rs
+msgid "Descendente"
+msgstr "Descending"
+
+#: src/window.rs
+msgid "No agrupar"
+msgstr "Don't group"
+
+#: src/window.rs
+msgid "Elementos ocultos (Ctrl+H)"
+msgstr "Hidden items (Ctrl+H)"
+
+#: src/window.rs
+msgid "Restaurar"
+msgstr "Restore"
+
+#: src/window.rs
+msgid "Eliminar definitivamente"
+msgstr "Delete permanently"
+
+#: src/window.rs
+msgid "Supr"
+msgstr "Del"
+
+#: src/window.rs
+msgid "Alt+Intro"
+msgstr "Alt+Enter"
+
+#: src/window.rs
+msgid "Propiedades"
+msgstr "Properties"
+
+#: src/window.rs
+msgid "Actualizar"
+msgstr "Refresh"
+
+#: src/window.rs
+msgid "Cortar"
+msgstr "Cut"
+
+#: src/window.rs
+msgid "Copiar"
+msgstr "Copy"
+
+#: src/window.rs
+msgid "Cambiar nombre"
+msgstr "Rename"
+
+#: src/window.rs
+msgid "Eliminar"
+msgstr "Delete"
+
+#: src/window.rs
+msgid "Abrir"
+msgstr "Open"
+
+#: src/window.rs
+msgid "Intro"
+msgstr "Enter"
+
+#: src/window.rs
+msgid "Abrir ubicación"
+msgstr "Open file location"
+
+#: src/window.rs
+msgid "Abrir en pestaña nueva"
+msgstr "Open in new tab"
+
+#: src/window.rs
+msgid "Abrir en terminal"
+msgstr "Open in terminal"
+
+#: src/window.rs
+msgid "Abrir con…"
+msgstr "Open with…"
+
+#: src/window.rs
+msgid "Quitar de recientes"
+msgstr "Remove from recent"
+
+#: src/window.rs
+msgid "Extraer aquí"
+msgstr "Extract here"
+
+#: src/window.rs
+msgid "Extraer cada uno en su carpeta"
+msgstr "Extract each to its own folder"
+
+#: src/window.rs
+msgid "Extraer en una carpeta"
+msgstr "Extract to a folder"
+
+#: src/window.rs
+msgid "Comprimir en archivo ZIP"
+msgstr "Compress to ZIP file"
+
+#: src/window.rs
+msgid "Comprimir…"
+msgstr "Compress…"
+
+#: src/window.rs
+msgid "Copiar como ruta de acceso"
+msgstr "Copy as path"
+
+#: src/window.rs
+msgid "Ctrl+Mayús+C"
+msgstr "Ctrl+Shift+C"
+
+#: src/window.rs
+msgid "Nueva carpeta"
+msgstr "New folder"
+
+#: src/window.rs
+msgid "Nuevo documento de texto"
+msgstr "New text document"
+
+#: src/window.rs
+msgid "Pegar"
+msgstr "Paste"
+
+#: src/window.rs
+msgid "Deshacer"
+msgstr "Undo"
+
+#: src/window.rs
+msgid "Desanclar de Acceso rápido"
+msgstr "Unpin from Quick access"
+
+#: src/window.rs
+msgid "Anclar a Acceso rápido"
+msgstr "Pin to Quick access"
+
+#: src/window.rs
+#, rust-format
+msgid "No se puede abrir: {error}"
+msgstr "Can't open: {error}"
+
+#: src/window.rs
+#, rust-format
+msgid "Abrir «{name}» con"
+msgstr "Open “{name}” with"
+
+#: src/window.rs
+#, rust-format
+msgid "No se pudo abrir la terminal: {error}"
+msgstr "The terminal couldn't be opened: {error}"
+
+#: src/window.rs
+msgid "No se encontró ninguna terminal. Define la variable TERMINAL."
+msgstr "No terminal was found. Set the TERMINAL variable."
+
+#: src/window.rs
+msgid "Enlace a"
+msgstr "Link to"
+
+#: src/window.rs
+msgid "Modificado"
+msgstr "Modified"
+
+#: src/window.rs
+msgid "Permisos"
+msgstr "Permissions"
+
+#: src/window.rs
+#, rust-format
+msgid "Propiedades de {n} elemento"
+msgid_plural "Propiedades de {n} elementos"
+msgstr[0] "Properties of {n} item"
+msgstr[1] "Properties of {n} items"
+
+#: src/window.rs
+msgid "Calculando…"
+msgstr "Calculating…"
+
+#: src/window.rs
+#, rust-format
+msgid "{size} ({total} bytes)"
+msgstr "{size} ({total} bytes)"
+
+#: src/window.rs
+msgid "Abre una carpeta para pegar en ella"
+msgstr "Open a folder to paste into it"
+
+#: src/window.rs
+msgid "No hay archivos en el portapapeles"
+msgstr "There are no files on the clipboard"
+
+#: src/window.rs
+msgid "No se puede copiar en la papelera"
+msgstr "Can't copy into the Recycle Bin"
+
+#: src/window.rs
+#, rust-format
+msgid "Copiando {n} elemento a {folder}"
+msgid_plural "Copiando {n} elementos a {folder}"
+msgstr[0] "Copying {n} item to {folder}"
+msgstr[1] "Copying {n} items to {folder}"
+
+#: src/window.rs
+#, rust-format
+msgid "Moviendo {n} elemento a {folder}"
+msgid_plural "Moviendo {n} elementos a {folder}"
+msgstr[0] "Moving {n} item to {folder}"
+msgstr[1] "Moving {n} items to {folder}"
+
+#: src/window.rs
+msgid "Cancelar"
+msgstr "Cancel"
+
+#: src/window.rs
+msgid "Error interno: la operación no terminó"
+msgstr "Internal error: the operation didn't finish"
+
+#: src/window.rs
+#, rust-format
+msgid "Guardado en «{folder}»"
+msgstr "Saved in “{folder}”"
+
+#: src/window.rs
+#, rust-format
+msgid ""
+"\n"
+"… y {n} más"
+msgid_plural ""
+"\n"
+"… y {n} más"
+msgstr[0] ""
+"\n"
+"… and {n} more"
+msgstr[1] ""
+"\n"
+"… and {n} more"
+
+#: src/window.rs
+#, rust-format
+msgid "{n} elemento dio error"
+msgid_plural "{n} elementos dieron error"
+msgstr[0] "{n} item failed"
+msgstr[1] "{n} items failed"
+
+#: src/window.rs
+msgid "Aceptar"
+msgstr "OK"
+
+#: src/window.rs
+#, rust-format
+msgid "El destino ya tiene «{name}»"
+msgstr "The destination already has “{name}”"
+
+#: src/window.rs
+#, rust-format
+msgid "El destino ya tiene {n} elemento con el mismo nombre"
+msgid_plural "El destino ya tiene {n} elementos con el mismo nombre"
+msgstr[0] "The destination already has {n} item with the same name"
+msgstr[1] "The destination already has {n} items with the same names"
+
+#: src/window.rs
+msgid ""
+"Reemplazar sobrescribe los archivos del destino. Las carpetas se combinan: "
+"también se sobrescriben los archivos repetidos que haya dentro."
+msgstr ""
+"Replacing overwrites the files in the destination. Folders are merged: "
+"repeated files inside them are overwritten too."
+
+#: src/window.rs
+msgid "Omitir"
+msgstr "Skip"
+
+#: src/window.rs
+msgid "Conservar ambos"
+msgstr "Keep both"
+
+#: src/window.rs
+msgid "Reemplazar"
+msgstr "Replace"
+
+#: src/window.rs
+#, rust-format
+msgid "¿Eliminar {n} elemento definitivamente?"
+msgid_plural "¿Eliminar {n} elementos definitivamente?"
+msgstr[0] "Permanently delete {n} item?"
+msgstr[1] "Permanently delete {n} items?"
+
+#: src/window.rs
+msgid "Esta acción no se puede deshacer."
+msgstr "This can't be undone."
+
+#: src/window.rs
+#, rust-format
+msgid "Eliminando {n} elemento"
+msgid_plural "Eliminando {n} elementos"
+msgstr[0] "Deleting {n} item"
+msgstr[1] "Deleting {n} items"
+
+#: src/window.rs
+#, rust-format
+msgid "{n} elemento enviado a la papelera"
+msgid_plural "{n} elementos enviados a la papelera"
+msgstr[0] "{n} item moved to the Recycle Bin"
+msgstr[1] "{n} items moved to the Recycle Bin"
+
+#: src/window.rs
+msgid "Restaurando"
+msgstr "Restoring"
+
+#: src/window.rs
+msgid "No hay nada que deshacer"
+msgstr "There's nothing to undo"
+
+#: src/window.rs
+msgid "Algún elemento ya no está en la papelera"
+msgstr "Some items are no longer in the Recycle Bin"
+
+#: src/window.rs
+msgid "Deshaciendo"
+msgstr "Undoing"
+
+#: src/window.rs
+#, rust-format
+msgid "Extrayendo {n} archivo"
+msgid_plural "Extrayendo {n} archivos"
+msgstr[0] "Extracting {n} file"
+msgstr[1] "Extracting {n} files"
+
+#: src/window.rs
+msgid "Podría ser una bomba de compresión"
+msgstr "This might be a compression bomb"
+
+#: src/window.rs
+#, rust-format
+msgid ""
+"«{name}» ocupa más de 100 veces su tamaño al extraerse, o esconde parte de "
+"lo que contiene. Son trucos para llenar el disco. Se ha parado y no ha "
+"quedado nada. Extráelo solo si sabes qué contiene."
+msgstr ""
+"“{name}” takes up more than 100 times its size when extracted, or hides part "
+"of its contents. These are tricks used to fill up disks. It was stopped and "
+"nothing was left behind. Extract it only if you know what it contains."
+
+#: src/window.rs
+msgid "Extraer igualmente"
+msgstr "Extract anyway"
+
+#: src/window.rs
+#, rust-format
+msgid "La contraseña no sirve para «{name}». Prueba con otra."
+msgstr "That password doesn't work for “{name}”. Try another one."
+
+#: src/window.rs
+#, rust-format
+msgid "«{name}» está protegido."
+msgstr "“{name}” is protected."
+
+#: src/window.rs
+msgid "Escribe la contraseña"
+msgstr "Enter the password"
+
+#: src/window.rs
+msgid "Extraer"
+msgstr "Extract"
+
+#: src/window.rs
+#, rust-format
+msgid "Comprimiendo en {name}"
+msgstr "Compressing to {name}"
+
+#: src/window.rs
+msgid "Formato"
+msgstr "Format"
+
+#: src/window.rs
+msgid "Contraseña (opcional)"
+msgstr "Password (optional)"
+
+#: src/window.rs
+msgid "Comprimir"
+msgstr "Compress"
+
+#: src/window.rs
+msgid "Cambiar"
+msgstr "Rename"
+
+#: src/window.rs
+msgid "Abre la carpeta donde quieres crearlo"
+msgstr "Open the folder where you want to create it"
+
+#: src/window.rs
+msgid "Documento de texto.txt"
+msgstr "Text document.txt"
+
+#: src/window.rs
+msgid "Nuevo documento"
+msgstr "New document"
+
+#: src/window.rs
+msgid "Crear"
+msgstr "Create"

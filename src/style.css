@@ -1,0 +1,131 @@
+/* Superficies de Windows 11. El acento sale del tema GTK del usuario. */
+window.ventanal.dark {
+  --w-mica: rgba(32, 32, 32, 0.90);
+  --w-layer: rgba(45, 45, 45, 0.92);
+  --w-content: rgba(25, 25, 25, 0.94);
+  --w-field: rgba(255, 255, 255, 0.06);
+  --w-menu: #2c2c2c;
+  --w-text: #ffffff;
+  --w-text2: rgba(255, 255, 255, 0.72);
+  --w-line: rgba(255, 255, 255, 0.09);
+  --w-hover: rgba(255, 255, 255, 0.06);
+  --w-press: rgba(255, 255, 255, 0.04);
+  --w-select: rgba(255, 255, 255, 0.11);
+}
+window.ventanal.light {
+  --w-mica: rgba(232, 238, 246, 0.92);
+  --w-layer: rgba(249, 249, 249, 0.94);
+  --w-content: rgba(255, 255, 255, 0.95);
+  --w-field: rgba(255, 255, 255, 0.85);
+  --w-menu: #f9f9f9;
+  --w-text: #1b1b1b;
+  --w-text2: rgba(0, 0, 0, 0.62);
+  --w-line: rgba(0, 0, 0, 0.09);
+  --w-hover: rgba(0, 0, 0, 0.045);
+  --w-press: rgba(0, 0, 0, 0.03);
+  --w-select: rgba(0, 0, 0, 0.085);
+}
+
+window.ventanal {
+  background: var(--w-mica);
+  color: var(--w-text);
+  font-family: "Segoe UI Variable", "Segoe UI", "Selawik", "Inter", "Adwaita Sans", sans-serif;
+  font-size: 13px;
+}
+.ventanal button { font-weight: normal; }
+.ventanal button.flat {
+  background: transparent; color: var(--w-text);
+  border-radius: 4px; min-height: 32px; min-width: 32px; padding: 0 6px;
+  box-shadow: none; transition: background 90ms;
+}
+.ventanal button.flat:hover { background: var(--w-hover); }
+.ventanal button.flat:active { background: var(--w-press); }
+.ventanal button.flat:disabled { opacity: 0.38; }
+.ventanal separator { background: var(--w-line); }
+
+/* Pestañas */
+.tab-strip { padding: 8px 0 0 8px; min-height: 34px; }
+.tab { border-radius: 8px 8px 0 0; padding: 0 4px 0 12px; min-height: 34px; }
+.tab:hover { background: var(--w-hover); }
+.tab.current { background: var(--w-layer); }
+.ventanal .tab button.flat { min-height: 24px; min-width: 24px; padding: 0; }
+.ventanal .tab-strip > button.flat { margin: 0 4px 4px; min-height: 28px; }
+.ventanal button.flat.caption { border-radius: 0; min-width: 46px; min-height: 32px; margin: -8px 0 0; }
+.ventanal button.flat.caption.close:hover { background: #c42b1c; color: #fff; }
+
+/* Navegación y barra de comandos */
+.nav-bar { background: var(--w-layer); padding: 8px 10px; }
+.command-bar { background: var(--w-layer); padding: 4px 10px; border-top: 1px solid var(--w-line); border-bottom: 1px solid var(--w-line); }
+.command-bar separator { margin: 6px; }
+.address, .ventanal entry.search {
+  background: var(--w-field); border-radius: 4px; min-height: 32px;
+  border: 1px solid var(--w-line); color: var(--w-text); box-shadow: none; outline: none;
+}
+.address entry { background: transparent; border: none; box-shadow: none; outline: none; min-height: 30px; color: var(--w-text); }
+.address:focus-within, .ventanal entry.search:focus-within { background: var(--w-content); border-bottom: 2px solid @accent_color; }
+.ventanal .address button.flat { min-height: 26px; min-width: 0; padding: 0 7px; }
+.address .crumb-sep { color: var(--w-text2); -gtk-icon-size: 10px; }
+
+/* Panel lateral */
+.ventanal .side-bg, .content { background: var(--w-content); }
+.sidebar-list { padding: 10px 8px; }
+.sidebar-list separator { margin: 8px 6px; }
+.ventanal button.flat.side-row { min-height: 32px; padding: 0 10px; }
+.ventanal button.flat.side-row.active { background: var(--w-select); box-shadow: inset 3px 0 0 0 @accent_bg_color; }
+.side-row.unmounted { opacity: 0.6; }
+.side-title { font-weight: 600; font-size: 12px; color: var(--w-text2); padding: 2px 10px 6px; }
+.ventanal paned > separator { background: var(--w-line); min-width: 1px; }
+
+/* Lista de archivos */
+.content columnview, .content gridview, .content listview { background: transparent; color: var(--w-text); }
+.content columnview > header { background: transparent; }
+.content columnview > header > button {
+  background: transparent; color: var(--w-text2); font-weight: normal; font-size: 12px;
+  padding: 6px 10px; border: none; border-right: 1px solid var(--w-line); box-shadow: none;
+}
+.content columnview > header > button label, .content columnview > header > button sort-indicator { color: var(--w-text2); font-weight: normal; opacity: 1; }
+.content columnview > header > button:hover { background: var(--w-hover); }
+.content columnview > listview > row { border-radius: 4px; margin: 1px 0; padding: 0; background: transparent; transition: none; }
+.content columnview > listview > row > cell { padding: 0; }
+.content columnview > listview > row > cell > * { padding: 0 10px; min-height: 30px; }
+.content columnview > listview > row:hover, .content gridview > child:hover { background: var(--w-hover); }
+.content columnview > listview > row:selected, .content gridview > child:selected { background: var(--w-select); color: var(--w-text); }
+.content columnview > listview > row:drop(active), .content gridview > child:drop(active) { box-shadow: inset 0 0 0 1px @accent_color; }
+.content columnview > listview > header { padding: 12px 10px 4px; background: transparent; }
+.group-title { font-weight: 600; color: @accent_color; }
+.content .secondary { color: var(--w-text2); }
+.content gridview { padding: 10px; }
+.content gridview > child { border-radius: 4px; padding: 0; margin: 2px; background: transparent; }
+.grid-cell { padding: 10px 6px 8px; }
+.content rubberband { background: alpha(@accent_color, 0.2); border: 1px solid @accent_color; }
+.empty-message { color: var(--w-text2); }
+
+/* Inicio */
+.quick-access { padding: 10px 14px 0; }
+.home-heading { padding: 6px 4px; font-weight: 600; }
+.quick-access flowboxchild { padding: 0; margin: 0; background: transparent; }
+.ventanal .quick-access button.flat.tile { padding: 8px 10px; }
+.ventanal .quick-access button.flat.tile:drop(active) { box-shadow: inset 0 0 0 1px @accent_color; }
+
+/* Panel de vista previa */
+.preview { background: var(--w-content); padding: 14px; }
+.preview .secondary { color: var(--w-text2); font-size: 12px; }
+.preview-title { font-weight: 600; font-size: 14px; }
+.preview textview, .preview textview > text { background: transparent; color: var(--w-text); font-size: 12px; }
+.ventanal .command-bar button.flat.active { background: var(--w-select); }
+
+/* Barra de estado y operaciones */
+.status-bar { background: var(--w-content); border-top: 1px solid var(--w-line); padding: 2px 12px; font-size: 12px; color: var(--w-text2); }
+.ventanal .status-bar button.flat { min-height: 22px; min-width: 26px; }
+.ventanal .status-bar button.flat.active { background: var(--w-select); }
+.operation { background: var(--w-layer); padding: 8px 14px; border-top: 1px solid var(--w-line); }
+
+/* Menús */
+popover.w11-menu > contents {
+  background: var(--w-menu); color: var(--w-text); border-radius: 8px;
+  border: 1px solid var(--w-line); padding: 4px; min-width: 240px;
+}
+.w11-menu separator { margin: 4px 0; }
+.w11-menu .quick-row { padding: 2px 4px; }
+.ventanal .w11-menu button.flat.menu-item { padding: 0 10px; min-height: 32px; }
+.w11-menu .shortcut { color: var(--w-text2); font-size: 12px; }
