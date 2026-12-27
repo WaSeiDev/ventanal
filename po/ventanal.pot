@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ventanal\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 21:14+0100\n"
+"POT-Creation-Date: 2026-12-27 23:43+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -433,6 +433,36 @@ msgstr ""
 msgid "Sin montar: pulsa para montarlo y abrirlo"
 msgstr ""
 
+#: src/speed.rs src/window.rs
+msgid "Calculando…"
+msgstr ""
+
+#: src/speed.rs
+#, rust-format
+msgid "{size}/s"
+msgstr ""
+
+#: src/speed.rs
+msgid "quedan unos segundos"
+msgstr ""
+
+#: src/speed.rs
+#, rust-format
+msgid "quedan unos {n} s"
+msgstr ""
+
+#: src/speed.rs
+#, rust-format
+msgid "queda {n} min aprox."
+msgid_plural "quedan unos {n} min"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/speed.rs
+#, rust-format
+msgid "quedan unas {h} h {m} min"
+msgstr ""
+
 #: src/window.rs
 msgid "Explorador de archivos"
 msgstr ""
@@ -732,10 +762,6 @@ msgid "Propiedades de {n} elemento"
 msgid_plural "Propiedades de {n} elementos"
 msgstr[0] ""
 msgstr[1] ""
-
-#: src/window.rs
-msgid "Calculando…"
-msgstr ""
 
 #: src/window.rs
 #, rust-format

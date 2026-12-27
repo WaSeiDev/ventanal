@@ -11,6 +11,7 @@ use std::os::fd::AsRawFd;
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -24,6 +25,11 @@ pub struct Progress {
     pub cancel: AtomicBool,
     pub total: AtomicU64,
     pub done: AtomicU64,
+    /// `total` y `done` son bytes copiados, así que se puede hablar de velocidad. Al comprimir
+    /// son un porcentaje.
+    pub bytes: AtomicBool,
+    /// Nombre del archivo que se está copiando.
+    current: Mutex<OsString>,
 }
 
 impl Progress {
@@ -32,6 +38,16 @@ impl Progress {
             return Err(io::Error::new(io::ErrorKind::Interrupted, tr!("Operación cancelada")));
         }
         Ok(())
+    }
+
+    fn enter(&self, file: &Path) {
+        if let (Ok(mut current), Some(name)) = (self.current.lock(), file.file_name()) {
+            name.clone_into(&mut current);
+        }
+    }
+
+    pub fn current(&self) -> String {
+        self.current.lock().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default()
     }
 }
 
@@ -166,6 +182,7 @@ fn copy_file(src: &Path, target: &Path, overwrite: bool, progress: &Progress) ->
     if !meta.is_file() {
         return Err(invalid(tr!("es un archivo especial y no se puede copiar")));
     }
+    progress.enter(src);
     let tmp = temp_sibling(target);
     // Hasta tener los permisos del original, nadie más puede leer la copia.
     let mut output = OpenOptions::new().write(true).create_new(true).mode(0o600).open(&tmp)?;
@@ -357,9 +374,12 @@ pub fn transfer(kind: Kind, sources: &[PathBuf], dest: &Path, policy: Conflict, 
     let bytes = sources
         .iter()
         .filter(|src| kind == Kind::Copy || !same_device(src, dest))
+        // Lo que se va a omitir no cuenta, o el tiempo restante saldría de más.
+        .filter(|src| policy != Conflict::Skip || conflicts(std::slice::from_ref(src), dest).is_empty())
         .map(|src| tree_size(src, &progress.cancel))
         .sum();
     progress.total.store(bytes, Relaxed);
+    progress.bytes.store(bytes > 0, Relaxed);
     for src in sources {
         if progress.cancel.load(Relaxed) {
             break;
@@ -724,6 +744,19 @@ mod tests {
             assert!(e.b.join("d/new").exists() && e.b.join("d/old").exists());
             assert_eq!(e.a.join("d").exists(), kind == Kind::Copy);
         }
+    }
+
+    #[test]
+    fn progress_counts_what_is_copied() {
+        let e = env();
+        let sources = [put(&e.a.join("f"), "12345"), put(&e.a.join("d/g"), "123").parent().unwrap().to_owned()];
+        put(&e.b.join("f"), "viejo");
+        let progress = Progress::default();
+        transfer(Kind::Copy, &sources, &e.b, Conflict::Skip, &progress);
+        // «f» se omite: ni se copia ni se espera por él.
+        assert_eq!((progress.total.load(Relaxed), progress.done.load(Relaxed)), (3, 3));
+        assert!(progress.bytes.load(Relaxed));
+        assert_eq!(progress.current(), "g");
     }
 
     #[test]

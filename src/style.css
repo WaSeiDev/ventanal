@@ -119,6 +119,7 @@ window.ventanal {
 .ventanal .status-bar button.flat { min-height: 22px; min-width: 26px; }
 .ventanal .status-bar button.flat.active { background: var(--w-select); }
 .operation { background: var(--w-layer); padding: 8px 14px; border-top: 1px solid var(--w-line); }
+.operation-details { font-size: 12px; color: var(--w-text2); }
 
 /* Menús */
 popover.w11-menu > contents {

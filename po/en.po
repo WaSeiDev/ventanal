@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ventanal\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 21:14+0100\n"
+"POT-Creation-Date: 2026-12-27 23:43+0000\n"
 "PO-Revision-Date: 2026-12-27 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -432,6 +432,36 @@ msgstr "Eject"
 msgid "Sin montar: pulsa para montarlo y abrirlo"
 msgstr "Not mounted: click to mount and open it"
 
+#: src/speed.rs src/window.rs
+msgid "Calculando…"
+msgstr "Calculating…"
+
+#: src/speed.rs
+#, rust-format
+msgid "{size}/s"
+msgstr "{size}/s"
+
+#: src/speed.rs
+msgid "quedan unos segundos"
+msgstr "a few seconds left"
+
+#: src/speed.rs
+#, rust-format
+msgid "quedan unos {n} s"
+msgstr "about {n} s left"
+
+#: src/speed.rs
+#, rust-format
+msgid "queda {n} min aprox."
+msgid_plural "quedan unos {n} min"
+msgstr[0] "about {n} min left"
+msgstr[1] "about {n} min left"
+
+#: src/speed.rs
+#, rust-format
+msgid "quedan unas {h} h {m} min"
+msgstr "about {h} h {m} min left"
+
 #: src/window.rs
 msgid "Explorador de archivos"
 msgstr "File Explorer"
@@ -732,10 +762,6 @@ msgid "Propiedades de {n} elemento"
 msgid_plural "Propiedades de {n} elementos"
 msgstr[0] "Properties of {n} item"
 msgstr[1] "Properties of {n} items"
-
-#: src/window.rs
-msgid "Calculando…"
-msgstr "Calculating…"
 
 #: src/window.rs
 #, rust-format

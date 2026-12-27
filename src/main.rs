@@ -14,6 +14,7 @@ mod sandbox;
 mod search;
 mod settings;
 mod sidebar;
+mod speed;
 mod thumbs;
 mod window;
 

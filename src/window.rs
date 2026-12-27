@@ -13,6 +13,7 @@ use crate::pins;
 use crate::preview::Preview;
 use crate::settings::Settings;
 use crate::sidebar::{self, Sidebar};
+use crate::speed::Speed;
 use crate::{tr, trn};
 use adw::prelude::*;
 use gtk::{gdk, gio, glib, pango};
@@ -1409,10 +1410,12 @@ impl Window {
         progress: Arc<Progress>,
         job: impl FnOnce() -> Outcome + Send + 'static,
     ) -> Outcome {
-        let row = bar("operation", 12);
-        row.append(&gtk::Label::new(Some(title)));
+        let row = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        row.add_css_class("operation");
+        let main = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+        main.append(&gtk::Label::new(Some(title)));
         let meter = gtk::ProgressBar::builder().hexpand(true).valign(gtk::Align::Center).build();
-        row.append(&meter);
+        main.append(&meter);
         let cancel = gtk::Button::with_label(tr!("Cancelar"));
         cancel.add_css_class("flat");
         let stop = progress.clone();
@@ -1420,24 +1423,44 @@ impl Window {
             stop.cancel.store(true, Relaxed);
             button.set_sensitive(false);
         });
-        row.append(&cancel);
+        main.append(&cancel);
+        row.append(&main);
+        // Debajo, solo al copiar: qué archivo, a qué velocidad y cuánto falta.
+        let details = gtk::Box::builder().spacing(12).visible(false).build();
+        details.add_css_class("operation-details");
+        let file =
+            gtk::Label::builder().xalign(0.0).hexpand(true).ellipsize(pango::EllipsizeMode::Middle).build();
+        let pace = gtk::Label::new(None);
+        details.append(&file);
+        details.append(&pace);
+        row.append(&details);
         row.set_visible(false);
         self.operations.append(&row);
         self.running.borrow_mut().push(progress.clone());
 
         let (shown, watched) = (row.downgrade(), progress.clone());
         let ticks = Cell::new(0);
+        let mut speed = Speed::default();
         glib::timeout_add_local(Duration::from_millis(100), move || {
             let Some(row) = shown.upgrade().filter(|r| r.parent().is_some()) else {
                 return glib::ControlFlow::Break;
             };
             ticks.set(ticks.get() + 1);
             row.set_visible(ticks.get() > 3);
-            let total = watched.total.load(Relaxed);
+            let (total, done) = (watched.total.load(Relaxed), watched.done.load(Relaxed));
             if total > 0 {
-                meter.set_fraction((watched.done.load(Relaxed) as f64 / total as f64).min(1.0));
+                meter.set_fraction((done as f64 / total as f64).min(1.0));
             } else {
                 meter.pulse();
+            }
+            if watched.bytes.load(Relaxed) {
+                speed.add(glib::monotonic_time(), done);
+                // Dos veces por segundo: más a menudo no daría tiempo a leerlo.
+                if ticks.get() % 5 == 0 || !details.is_visible() {
+                    details.set_visible(true);
+                    file.set_label(&entry::visible_name(&watched.current()));
+                    pace.set_label(&speed.describe(total.saturating_sub(done)));
+                }
             }
             glib::ControlFlow::Continue
         });
