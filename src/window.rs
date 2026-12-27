@@ -44,6 +44,8 @@ enum Undo {
     /// (ruta actual, ruta anterior)
     Move(Vec<(PathBuf, PathBuf)>),
     Trash(Vec<PathBuf>),
+    /// (acceso directo, destino)
+    Link(Vec<(PathBuf, PathBuf)>),
 }
 
 pub struct Window {
@@ -1097,6 +1099,7 @@ impl Window {
             });
             self.item(&menu, "media-zip-symbolic", tr!("Comprimir…"), "", true, |w| w.compress_selected(false));
             menu.separator();
+            self.item(&menu, "insert-link-symbolic", tr!("Crear acceso directo"), "", true, |w| w.link_selected());
             self.item(&menu, "edit-copy-symbolic", tr!("Copiar como ruta de acceso"), tr!("Ctrl+Mayús+C"), true, |w| {
                 w.copy_as_path();
             });
@@ -1621,6 +1624,20 @@ impl Window {
         });
     }
 
+    fn link_selected(self: &Rc<Self>) {
+        let targets = paths(&self.pane().selected());
+        let this = self.clone();
+        glib::spawn_future_local(async move {
+            let mut outcome =
+                this.run(tr!("Creando accesos directos"), Arc::default(), move || ops::link(&targets)).await;
+            let linked = std::mem::take(&mut outcome.linked);
+            if !linked.is_empty() {
+                this.undo.borrow_mut().push(Undo::Link(linked));
+            }
+            this.finish(&outcome);
+        });
+    }
+
     fn undo_last(self: &Rc<Self>) {
         let Some(last) = self.undo.borrow_mut().pop() else {
             return self.toast(tr!("No hay nada que deshacer"));
@@ -1642,6 +1659,23 @@ impl Window {
                         this.toast(tr!("Algún elemento ya no está en la papelera"));
                     }
                     this.restore(found);
+                });
+            }
+            Undo::Link(links) => {
+                let this = self.clone();
+                glib::spawn_future_local(async move {
+                    let outcome = this
+                        .run(tr!("Deshaciendo"), Arc::default(), move || {
+                            let mut out = Outcome::default();
+                            for (link, target) in links {
+                                if let Err(e) = ops::unlink(&link, &target) {
+                                    out.errors.push(ops::describe(&link, &e));
+                                }
+                            }
+                            out
+                        })
+                        .await;
+                    this.finish(&outcome);
                 });
             }
             Undo::Move(pairs) => {

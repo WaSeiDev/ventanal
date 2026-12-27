@@ -57,6 +57,8 @@ pub struct Outcome {
     pub created: Vec<PathBuf>,
     /// Movimientos simples (sin reemplazar nada), que por tanto se pueden deshacer.
     pub moved: Vec<(PathBuf, PathBuf)>,
+    /// Accesos directos creados: (enlace, destino).
+    pub linked: Vec<(PathBuf, PathBuf)>,
     pub errors: Vec<String>,
     /// Archivos comprimidos que piden una contraseña.
     pub locked: Vec<PathBuf>,
@@ -103,14 +105,17 @@ pub fn unique_path(wanted: &Path, is_dir: bool, copy_suffix: bool) -> PathBuf {
     if !exists(wanted) {
         return wanted.to_owned();
     }
+    numbered(wanted, is_dir, if copy_suffix { tr!(" - copia") } else { "" })
+}
+
+/// Primera ruta libre con `suffix` detrás del nombre: "a - copia.txt", "a - copia (2).txt"…
+fn numbered(wanted: &Path, is_dir: bool, suffix: &str) -> PathBuf {
     let dir = wanted.parent().unwrap_or(Path::new("/"));
     let (stem, ext) = split_name(wanted.file_name().unwrap_or_default(), is_dir);
     let mut n = 1;
     loop {
         let mut name = stem.clone();
-        if copy_suffix {
-            name.push(tr!(" - copia"));
-        }
+        name.push(suffix);
         if n > 1 {
             name.push(format!(" ({n})"));
         }
@@ -280,6 +285,49 @@ fn move_tree(src: &Path, target: &Path, overwrite: bool, progress: &Progress) ->
             remove(src)
         }
         other => other,
+    }
+}
+
+/// Crea al lado de cada elemento un enlace a él. Los enlaces, con su destino, quedan en `linked`.
+pub fn link(targets: &[PathBuf]) -> Outcome {
+    let mut out = Outcome::default();
+    for target in targets {
+        match link_one(target) {
+            Ok(link) => {
+                out.created.push(link.clone());
+                out.linked.push((link, target.clone()));
+            }
+            Err(e) => out.errors.push(describe(target, &e)),
+        }
+    }
+    out
+}
+
+fn link_one(target: &Path) -> io::Result<PathBuf> {
+    use rustix::io::Errno;
+    fs::symlink_metadata(target)?;
+    loop {
+        let link = numbered(target, is_real_dir(target), tr!(" - acceso directo"));
+        // Con la ruta completa, el enlace sigue sirviendo si después se lleva a otra carpeta.
+        match std::os::unix::fs::symlink(target, &link) {
+            Ok(()) => return Ok(link),
+            // Alguien ha creado ese nombre justo ahora: se prueba con el siguiente.
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {}
+            // Con EPERM contesta FAT; no es lo mismo que EACCES, la falta de permiso.
+            Err(e) if matches!(Errno::from_io_error(&e), Some(Errno::PERM | Errno::OPNOTSUPP | Errno::NOSYS)) => {
+                return Err(invalid(tr!("este disco no admite accesos directos")));
+            }
+            Err(e) => return Err(e),
+        }
+    }
+}
+
+/// Quita un enlace creado por `link`, si sigue siendo el mismo.
+pub fn unlink(link: &Path, target: &Path) -> io::Result<()> {
+    match fs::read_link(link) {
+        Ok(current) if current == target => fs::remove_file(link),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Err(e),
+        _ => Err(invalid(tr!("ya no es el mismo acceso directo"))),
     }
 }
 
@@ -799,6 +847,25 @@ mod tests {
         progress.cancel.store(true, Relaxed);
         assert!(copy_file(&src, &e.b.join("f"), true, &progress).is_err() || text(e.b.join("f")) == "nuevo");
         assert_eq!(fs::read_dir(&e.b).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn links_never_overwrite_and_can_be_undone() {
+        let e = env();
+        let file = put(&e.a.join("f.txt"), "x");
+        put(&e.a.join("f - acceso directo.txt"), "importante");
+        let out = link(&[file.clone(), e.b.clone(), e.a.join("no")]);
+        let (first, second) = (e.a.join("f - acceso directo (2).txt"), e.b.with_file_name("b - acceso directo"));
+        assert_eq!(out.created, [first.clone(), second.clone()]);
+        assert_eq!(out.errors.len(), 1);
+        assert_eq!(text(first.clone()), "x");
+        assert_eq!(text(e.a.join("f - acceso directo.txt")), "importante");
+        // Solo se quita lo que sigue siendo el enlace que se creó.
+        fs::remove_file(&second).unwrap();
+        put(&second, "otra cosa");
+        let undone: Vec<_> = out.linked.iter().map(|(link, target)| unlink(link, target).is_ok()).collect();
+        assert_eq!(undone, [true, false]);
+        assert!(!exists(&first) && file.exists() && second.exists());
     }
 
     #[test]

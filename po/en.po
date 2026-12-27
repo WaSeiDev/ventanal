@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ventanal\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:43+0000\n"
+"POT-Creation-Date: 2026-12-27 23:47+0000\n"
 "PO-Revision-Date: 2026-12-27 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -226,6 +226,18 @@ msgstr "it's a special file and can't be copied"
 msgid "el destino tiene ese nombre, pero uno es carpeta y el otro archivo"
 msgstr ""
 "the destination has that name, but one is a folder and the other a file"
+
+#: src/ops.rs
+msgid " - acceso directo"
+msgstr " - shortcut"
+
+#: src/ops.rs
+msgid "este disco no admite accesos directos"
+msgstr "this disk doesn't support shortcuts"
+
+#: src/ops.rs
+msgid "ya no es el mismo acceso directo"
+msgstr "it's no longer the same shortcut"
 
 #: src/ops.rs
 msgid "ruta no válida"
@@ -694,6 +706,10 @@ msgid "Comprimir…"
 msgstr "Compress…"
 
 #: src/window.rs
+msgid "Crear acceso directo"
+msgstr "Create shortcut"
+
+#: src/window.rs
 msgid "Copiar como ruta de acceso"
 msgstr "Copy as path"
 
@@ -893,6 +909,10 @@ msgstr[1] "{n} items moved to the Recycle Bin"
 #: src/window.rs
 msgid "Restaurando"
 msgstr "Restoring"
+
+#: src/window.rs
+msgid "Creando accesos directos"
+msgstr "Creating shortcuts"
 
 #: src/window.rs
 msgid "No hay nada que deshacer"

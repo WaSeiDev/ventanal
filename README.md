@@ -20,6 +20,7 @@ you come from Windows. *Ventanal* is Spanish for a large window.
 - **Search** in subfolders, and **grouping** by date, type or size.
 - **Compress and extract:** creates ZIP, 7z, TAR.GZ and GZIP; also opens RAR and other TAR files.
 - **Copy and move** showing speed, time left and the current file.
+- **Shortcuts** (symbolic links) from the context menu.
 - **Recycle bin**, including those of other disks, and undo.
 - **Disks and USB drives** in the sidebar, and "Show in folder" from other programs.
 - In **English and Spanish**.

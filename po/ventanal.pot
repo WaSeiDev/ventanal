@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ventanal\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:43+0000\n"
+"POT-Creation-Date: 2026-12-27 23:47+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -228,6 +228,18 @@ msgstr ""
 
 #: src/ops.rs
 msgid "el destino tiene ese nombre, pero uno es carpeta y el otro archivo"
+msgstr ""
+
+#: src/ops.rs
+msgid " - acceso directo"
+msgstr ""
+
+#: src/ops.rs
+msgid "este disco no admite accesos directos"
+msgstr ""
+
+#: src/ops.rs
+msgid "ya no es el mismo acceso directo"
 msgstr ""
 
 #: src/ops.rs
@@ -694,6 +706,10 @@ msgid "Comprimir…"
 msgstr ""
 
 #: src/window.rs
+msgid "Crear acceso directo"
+msgstr ""
+
+#: src/window.rs
 msgid "Copiar como ruta de acceso"
 msgstr ""
 
@@ -886,6 +902,10 @@ msgstr[1] ""
 
 #: src/window.rs
 msgid "Restaurando"
+msgstr ""
+
+#: src/window.rs
+msgid "Creando accesos directos"
 msgstr ""
 
 #: src/window.rs

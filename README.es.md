@@ -20,6 +20,7 @@ de Windows.
 - **Búsqueda** en subcarpetas y **grupos** por fecha, tipo o tamaño.
 - **Comprimir y extraer:** crea ZIP, 7z, TAR.GZ y GZIP; abre también RAR y otros TAR.
 - **Copiar y mover** con velocidad, tiempo restante y el archivo por el que va.
+- **Accesos directos** (enlaces simbólicos) desde el menú contextual.
 - **Papelera**, también la de otros discos, y deshacer.
 - **Discos y USB** en el panel lateral, y «Mostrar en carpeta» desde otros programas.
 - En **español e inglés**.
