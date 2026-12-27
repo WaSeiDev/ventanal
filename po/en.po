@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ventanal\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:48+0000\n"
+"POT-Creation-Date: 2026-12-27 23:49+0000\n"
 "PO-Revision-Date: 2026-12-27 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -432,6 +432,71 @@ msgstr "The file is empty."
 msgid "No hay vista previa disponible."
 msgstr "No preview available."
 
+#: src/rename.rs
+msgid "Dos elementos quedarían con este nombre."
+msgstr "Two items would get this name."
+
+#: src/rename.rs
+msgid "Ya existe un elemento con este nombre."
+msgstr "An item with this name already exists."
+
+#: src/rename_dialog.rs
+msgid "Buscar y reemplazar"
+msgstr "Find and replace"
+
+#: src/rename_dialog.rs
+msgid "Numerar"
+msgstr "Number"
+
+#: src/rename_dialog.rs
+msgid "Cómo"
+msgstr "How"
+
+#: src/rename_dialog.rs
+msgid "Buscar (distingue mayúsculas)"
+msgstr "Find (case sensitive)"
+
+#: src/rename_dialog.rs
+msgid "Reemplazar por"
+msgstr "Replace with"
+
+#: src/rename_dialog.rs
+msgid "Cambiar también las extensiones"
+msgstr "Change extensions too"
+
+#: src/rename_dialog.rs
+msgid "Nombre común"
+msgstr "Common name"
+
+#: src/rename_dialog.rs
+#, rust-format
+msgid "Cambiar el nombre de {n} elemento"
+msgid_plural "Cambiar el nombre de {n} elementos"
+msgstr[0] "Rename {n} item"
+msgstr[1] "Rename {n} items"
+
+#: src/rename_dialog.rs src/window.rs
+msgid "Cambiar"
+msgstr "Rename"
+
+#: src/rename_dialog.rs src/window.rs
+msgid "Cancelar"
+msgstr "Cancel"
+
+#: src/rename_dialog.rs
+#, rust-format
+msgid "{n} nombre no se puede usar."
+msgid_plural "{n} nombres no se pueden usar."
+msgstr[0] "{n} name can't be used."
+msgstr[1] "{n} names can't be used."
+
+#: src/rename_dialog.rs
+#, rust-format
+msgid "Cambiará {n} nombre."
+msgid_plural "Cambiarán {n} nombres."
+msgstr[0] "{n} name will change."
+msgstr[1] "{n} names will change."
+
 #: src/sidebar.rs
 msgid "Este equipo"
 msgstr "This PC"
@@ -823,10 +888,6 @@ msgstr[0] "Moving {n} item to {folder}"
 msgstr[1] "Moving {n} items to {folder}"
 
 #: src/window.rs
-msgid "Cancelar"
-msgstr "Cancel"
-
-#: src/window.rs
 msgid "Error interno: la operación no terminó"
 msgstr "Internal error: the operation didn't finish"
 
@@ -1000,8 +1061,8 @@ msgid "Comprimir"
 msgstr "Compress"
 
 #: src/window.rs
-msgid "Cambiar"
-msgstr "Rename"
+msgid "Cambiando nombres"
+msgstr "Renaming"
 
 #: src/window.rs
 msgid "Crear"

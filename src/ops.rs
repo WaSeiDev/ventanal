@@ -59,6 +59,8 @@ pub struct Outcome {
     pub moved: Vec<(PathBuf, PathBuf)>,
     /// Accesos directos creados: (enlace, destino).
     pub linked: Vec<(PathBuf, PathBuf)>,
+    /// Cambios de nombre en lote: (antes, después). `moved` lleva además los pasos intermedios.
+    pub renamed: Vec<(PathBuf, PathBuf)>,
     pub errors: Vec<String>,
     /// Archivos comprimidos que piden una contraseña.
     pub locked: Vec<PathBuf>,

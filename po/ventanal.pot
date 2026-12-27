@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ventanal\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:48+0000\n"
+"POT-Creation-Date: 2026-12-27 23:49+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -433,6 +433,71 @@ msgstr ""
 msgid "No hay vista previa disponible."
 msgstr ""
 
+#: src/rename.rs
+msgid "Dos elementos quedarían con este nombre."
+msgstr ""
+
+#: src/rename.rs
+msgid "Ya existe un elemento con este nombre."
+msgstr ""
+
+#: src/rename_dialog.rs
+msgid "Buscar y reemplazar"
+msgstr ""
+
+#: src/rename_dialog.rs
+msgid "Numerar"
+msgstr ""
+
+#: src/rename_dialog.rs
+msgid "Cómo"
+msgstr ""
+
+#: src/rename_dialog.rs
+msgid "Buscar (distingue mayúsculas)"
+msgstr ""
+
+#: src/rename_dialog.rs
+msgid "Reemplazar por"
+msgstr ""
+
+#: src/rename_dialog.rs
+msgid "Cambiar también las extensiones"
+msgstr ""
+
+#: src/rename_dialog.rs
+msgid "Nombre común"
+msgstr ""
+
+#: src/rename_dialog.rs
+#, rust-format
+msgid "Cambiar el nombre de {n} elemento"
+msgid_plural "Cambiar el nombre de {n} elementos"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/rename_dialog.rs src/window.rs
+msgid "Cambiar"
+msgstr ""
+
+#: src/rename_dialog.rs src/window.rs
+msgid "Cancelar"
+msgstr ""
+
+#: src/rename_dialog.rs
+#, rust-format
+msgid "{n} nombre no se puede usar."
+msgid_plural "{n} nombres no se pueden usar."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/rename_dialog.rs
+#, rust-format
+msgid "Cambiará {n} nombre."
+msgid_plural "Cambiarán {n} nombres."
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/sidebar.rs
 msgid "Este equipo"
 msgstr ""
@@ -823,10 +888,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/window.rs
-msgid "Cancelar"
-msgstr ""
-
-#: src/window.rs
 msgid "Error interno: la operación no terminó"
 msgstr ""
 
@@ -991,7 +1052,7 @@ msgid "Comprimir"
 msgstr ""
 
 #: src/window.rs
-msgid "Cambiar"
+msgid "Cambiando nombres"
 msgstr ""
 
 #: src/window.rs

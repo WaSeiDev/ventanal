@@ -22,6 +22,7 @@ de Windows.
 - **Comprimir y extraer:** crea ZIP, 7z, TAR.GZ y GZIP; abre también RAR y otros TAR.
 - **Copiar y mover** con velocidad, tiempo restante y el archivo por el que va.
 - **Accesos directos** (enlaces simbólicos) desde el menú contextual.
+- **Renombrar varios a la vez** (`F2`): buscar y reemplazar o numerar, viendo antes cómo queda.
 - **Plantillas:** «Nuevo» ofrece los archivos de tu carpeta Plantillas.
 - **Papelera**, también la de otros discos, y deshacer.
 - **Discos y USB** en el panel lateral, y «Mostrar en carpeta» desde otros programas.
@@ -131,6 +132,7 @@ Para añadir un idioma, por ejemplo francés:
 | `src/sidebar.rs` | Panel lateral y discos |
 | `src/speed.rs` | Velocidad y tiempo restante de una copia |
 | `src/templates.rs` | Plantillas del menú «Nuevo» |
+| `src/rename.rs`, `rename_dialog.rs` | Renombrar varios elementos a la vez |
 | `src/session.rs` | Pestañas que se recuperan al volver a abrir |
 | `src/style.css` | Todo el aspecto visual |
 

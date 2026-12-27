@@ -11,6 +11,8 @@ use crate::ops::{self, Kind, Outcome, Progress};
 use crate::pane::{COLUMNS, Event, Pane, ViewMode, drop_target};
 use crate::pins;
 use crate::preview::Preview;
+use crate::rename;
+use crate::rename_dialog;
 use crate::session;
 use crate::settings::Settings;
 use crate::sidebar::{self, Sidebar};
@@ -48,6 +50,8 @@ enum Undo {
     Trash(Vec<PathBuf>),
     /// (acceso directo, destino)
     Link(Vec<(PathBuf, PathBuf)>),
+    /// (nombre actual, nombre anterior), a deshacer todos a la vez
+    Rename(Vec<(PathBuf, PathBuf)>),
 }
 
 pub struct Window {
@@ -924,7 +928,7 @@ impl Window {
         for button in &self.needs_selection {
             button.set_sensitive(!selected.is_empty());
         }
-        self.rename.set_sensitive(selected.len() == 1);
+        self.rename.set_sensitive(!selected.is_empty());
         for (button, on) in self.view_buttons.iter().zip([
             pane.mode() == ViewMode::Details,
             pane.mode() != ViewMode::Details,
@@ -1111,7 +1115,7 @@ impl Window {
             let row = menu.quick_row();
             menu.quick(&row, "edit-cut-symbolic", tr!("Cortar"), true, self.act(|w| w.copy_selection(Kind::Move)));
             menu.quick(&row, "edit-copy-symbolic", tr!("Copiar"), true, self.act(|w| w.copy_selection(Kind::Copy)));
-            menu.quick(&row, "document-edit-symbolic", tr!("Cambiar nombre"), one, self.act_from_menu(|w| w.rename_selected()));
+            menu.quick(&row, "document-edit-symbolic", tr!("Cambiar nombre"), true, self.act_from_menu(|w| w.rename_selected()));
             menu.quick(&row, "user-trash-symbolic", tr!("Eliminar"), true, self.act_from_menu(|w| w.delete_selected(false)));
             menu.separator();
             self.item(&menu, "document-open-symbolic", tr!("Abrir"), tr!("Intro"), true, |w| {
@@ -1732,6 +1736,7 @@ impl Window {
                     this.finish(&outcome);
                 });
             }
+            Undo::Rename(pairs) => self.apply_names(pairs, false),
             Undo::Move(pairs) => {
                 let this = self.clone();
                 let mut back = pairs.clone();
@@ -1993,7 +1998,7 @@ impl Window {
 
     fn rename_selected(self: &Rc<Self>) {
         let selected = self.pane().selected();
-        let [entry] = selected.as_slice() else { return };
+        let [entry] = selected.as_slice() else { return self.rename_many(selected) };
         let (entry, this) = (entry.clone(), self.clone());
         glib::spawn_future_local(async move {
             let Some(name) = this.ask_name(tr!("Cambiar nombre"), tr!("Cambiar"), &entry.name, entry.is_dir).await else {
@@ -2011,6 +2016,43 @@ impl Window {
                 }
                 Err(e) => this.toast(&ops::describe(&target, &e)),
             }
+        });
+    }
+
+    fn rename_many(self: &Rc<Self>, selected: Vec<Entry>) {
+        if selected.is_empty() || self.pane().path() == ops::trash_files_dir() {
+            return;
+        }
+        // Una carpeta y algo de dentro (en una búsqueda) no pueden cambiar a la vez.
+        let outer = paths(&selected);
+        let items: Vec<rename::Item> = selected
+            .into_iter()
+            .filter(|e| outer.contains(&e.path))
+            .map(|e| rename::Item { path: e.path, name: e.name, is_dir: e.is_dir })
+            .collect();
+        let this = self.clone();
+        glib::spawn_future_local(async move {
+            if let Some(pairs) = rename_dialog::ask(&this.win, items).await {
+                this.apply_names(pairs, true);
+            }
+        });
+    }
+
+    /// Cambia los nombres. Con `remember`, se podrá deshacer.
+    fn apply_names(self: &Rc<Self>, pairs: Vec<(PathBuf, PathBuf)>, remember: bool) {
+        let this = self.clone();
+        glib::spawn_future_local(async move {
+            let title = if remember { tr!("Cambiando nombres") } else { tr!("Deshaciendo") };
+            let outcome = this.run(title, Arc::default(), move || rename::apply(&pairs)).await;
+            // Paso a paso, o un intercambio de nombres confundiría las carpetas ancladas.
+            for step in &outcome.moved {
+                this.followed(std::slice::from_ref(step));
+            }
+            if remember && !outcome.renamed.is_empty() {
+                let back = outcome.renamed.iter().map(|(from, to)| (to.clone(), from.clone())).collect();
+                this.undo.borrow_mut().push(Undo::Rename(back));
+            }
+            this.finish(&outcome);
         });
     }
 

@@ -21,6 +21,7 @@ you come from Windows. *Ventanal* is Spanish for a large window.
 - **Compress and extract:** creates ZIP, 7z, TAR.GZ and GZIP; also opens RAR and other TAR files.
 - **Copy and move** showing speed, time left and the current file.
 - **Shortcuts** (symbolic links) from the context menu.
+- **Batch rename** (`F2`): find and replace or number, with a preview of the result.
 - **Templates:** "New" offers the files in your Templates folder.
 - **Recycle bin**, including those of other disks, and undo.
 - **Disks and USB drives** in the sidebar, and "Show in folder" from other programs.
