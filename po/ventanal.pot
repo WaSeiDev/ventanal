@@ -475,6 +475,10 @@ msgstr[1] ""
 msgid "quedan unas {h} h {m} min"
 msgstr ""
 
+#: src/templates.rs
+msgid "Plantillas"
+msgstr ""
+
 #: src/window.rs
 msgid "Explorador de archivos"
 msgstr ""
@@ -557,6 +561,10 @@ msgstr ""
 
 #: src/window.rs
 msgid "Documento de texto"
+msgstr ""
+
+#: src/window.rs
+msgid "Abrir la carpeta de plantillas"
 msgstr ""
 
 #: src/window.rs
@@ -983,11 +991,7 @@ msgid "Cambiar"
 msgstr ""
 
 #: src/window.rs
-msgid "Abre la carpeta donde quieres crearlo"
-msgstr ""
-
-#: src/window.rs
-msgid "Documento de texto.txt"
+msgid "Crear"
 msgstr ""
 
 #: src/window.rs
@@ -995,5 +999,14 @@ msgid "Nuevo documento"
 msgstr ""
 
 #: src/window.rs
-msgid "Crear"
+#, rust-format
+msgid "Creando «{name}»"
+msgstr ""
+
+#: src/window.rs
+msgid "Abre la carpeta donde quieres crearlo"
+msgstr ""
+
+#: src/window.rs
+msgid "Documento de texto.txt"
 msgstr ""

@@ -1,6 +1,6 @@
 //! Menús emergentes al estilo de Windows 11: fila de iconos arriba y lista debajo.
 
-use gtk::{gdk, glib, prelude::*};
+use gtk::{gdk, gio, glib, pango, prelude::*};
 
 pub struct Menu {
     popover: gtk::Popover,
@@ -49,11 +49,22 @@ impl Menu {
     }
 
     pub fn item(&self, icon: &str, label: &str, shortcut: &str, enabled: bool, action: impl Fn() + 'static) {
+        self.entry(&gtk::Image::from_icon_name(icon), label, shortcut, enabled, action);
+    }
+
+    /// Un archivo, con el icono de su tipo.
+    pub fn file(&self, icon: &gio::Icon, label: &str, action: impl Fn() + 'static) {
+        self.entry(&gtk::Image::from_gicon(icon), label, "", true, action);
+    }
+
+    fn entry(&self, image: &gtk::Image, label: &str, shortcut: &str, enabled: bool, action: impl Fn() + 'static) {
         let row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-        let image = gtk::Image::from_icon_name(icon);
         image.set_pixel_size(16);
-        row.append(&image);
-        row.append(&gtk::Label::builder().label(label).xalign(0.0).hexpand(true).build());
+        row.append(image);
+        let text = gtk::Label::builder().label(label).xalign(0.0).hexpand(true).build();
+        text.set_ellipsize(pango::EllipsizeMode::Middle);
+        text.set_max_width_chars(48);
+        row.append(&text);
         if !shortcut.is_empty() {
             let hint = gtk::Label::new(Some(shortcut));
             hint.add_css_class("shortcut");
@@ -69,6 +80,20 @@ impl Menu {
     /// Opción con marca, para vistas y orden.
     pub fn choice(&self, label: &str, active: bool, action: impl Fn() + 'static) {
         self.item(if active { "object-select-symbolic" } else { "" }, label, "", true, action);
+    }
+
+    /// Parte del menú con su propio desplazamiento, para listas que pueden ser largas.
+    pub fn scrolled(&self) -> Menu {
+        let list = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        let scroll = gtk::ScrolledWindow::builder()
+            .child(&list)
+            .hscrollbar_policy(gtk::PolicyType::Never)
+            .propagate_natural_height(true)
+            .propagate_natural_width(true)
+            .max_content_height(320)
+            .build();
+        self.list.append(&scroll);
+        Menu { popover: self.popover.clone(), list }
     }
 
     pub fn separator(&self) {

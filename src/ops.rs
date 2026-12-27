@@ -179,7 +179,7 @@ impl Dir {
     }
 }
 
-fn copy_file(src: &Path, target: &Path, overwrite: bool, progress: &Progress) -> io::Result<()> {
+pub fn copy_file(src: &Path, target: &Path, overwrite: bool, progress: &Progress) -> io::Result<()> {
     // Si acaban de cambiarlo por un enlace no se sigue; si es por una tubería, no se queda esperando.
     let flags = (OFlags::NOFOLLOW | OFlags::NONBLOCK).bits() as i32;
     let mut input = OpenOptions::new().read(true).custom_flags(flags).open(src)?;

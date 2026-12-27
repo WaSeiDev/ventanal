@@ -474,6 +474,10 @@ msgstr[1] "about {n} min left"
 msgid "quedan unas {h} h {m} min"
 msgstr "about {h} h {m} min left"
 
+#: src/templates.rs
+msgid "Plantillas"
+msgstr "Templates"
+
 #: src/window.rs
 msgid "Explorador de archivos"
 msgstr "File Explorer"
@@ -557,6 +561,10 @@ msgstr "Ctrl+Shift+N"
 #: src/window.rs
 msgid "Documento de texto"
 msgstr "Text document"
+
+#: src/window.rs
+msgid "Abrir la carpeta de plantillas"
+msgstr "Open the templates folder"
 
 #: src/window.rs
 msgid "Hay operaciones en curso"
@@ -992,17 +1000,22 @@ msgid "Cambiar"
 msgstr "Rename"
 
 #: src/window.rs
-msgid "Abre la carpeta donde quieres crearlo"
-msgstr "Open the folder where you want to create it"
-
-#: src/window.rs
-msgid "Documento de texto.txt"
-msgstr "Text document.txt"
+msgid "Crear"
+msgstr "Create"
 
 #: src/window.rs
 msgid "Nuevo documento"
 msgstr "New document"
 
 #: src/window.rs
-msgid "Crear"
-msgstr "Create"
+#, rust-format
+msgid "Creando «{name}»"
+msgstr "Creating “{name}”"
+
+#: src/window.rs
+msgid "Abre la carpeta donde quieres crearlo"
+msgstr "Open the folder where you want to create it"
+
+#: src/window.rs
+msgid "Documento de texto.txt"
+msgstr "Text document.txt"

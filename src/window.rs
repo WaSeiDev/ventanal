@@ -14,6 +14,7 @@ use crate::preview::Preview;
 use crate::settings::Settings;
 use crate::sidebar::{self, Sidebar};
 use crate::speed::Speed;
+use crate::templates;
 use crate::{tr, trn};
 use adw::prelude::*;
 use gtk::{gdk, gio, glib, pango};
@@ -361,6 +362,19 @@ impl Window {
         this.menu_on(&new_button, |w, menu| {
             w.item(menu, "folder-new-symbolic", tr!("Carpeta"), tr!("Ctrl+Mayús+N"), true, |w| w.create(true));
             w.item(menu, "document-new-symbolic", tr!("Documento de texto"), "", true, |w| w.create(false));
+            menu.separator();
+            let templates = templates::all(&templates::folder());
+            if !templates.is_empty() {
+                let list = menu.scrolled();
+                for template in templates {
+                    let (icon, name) = (entry::icon(&template), entry::visible_name(&template.name));
+                    list.file(&icon, &name, w.act_from_menu(move |w| w.create_from(&template)));
+                }
+                menu.separator();
+            }
+            w.item(menu, "folder-templates-symbolic", tr!("Abrir la carpeta de plantillas"), "", true, |w| {
+                w.open_templates();
+            });
         });
         this.menu_on(&sort, |w, menu| w.fill_sort_menu(menu));
         this.menu_on(&view, |w, menu| w.fill_view_menu(menu));
@@ -1958,6 +1972,46 @@ impl Window {
                 Err(e) => this.toast(&ops::describe(&target, &e)),
             }
         });
+    }
+
+    fn create_from(self: &Rc<Self>, template: &Entry) {
+        let (this, template) = (self.clone(), template.clone());
+        let dir = self.pane().path();
+        glib::spawn_future_local(async move {
+            let free = ops::unique_path(&dir.join(&template.name), false, false);
+            let initial = free.file_name().unwrap_or_default().to_string_lossy().into_owned();
+            let Some(name) = this.ask_name(tr!("Nuevo documento"), tr!("Crear"), &initial, false).await else {
+                return;
+            };
+            let target = dir.join(&name);
+            let progress = Arc::new(Progress::default());
+            let shared = progress.clone();
+            let title = tr!("Creando «{name}»", name = entry::visible_name(&name));
+            let outcome = this
+                .run(&title, progress, move || {
+                    let mut out = Outcome::default();
+                    match templates::create(&template.path, &target, &shared) {
+                        Ok(()) => out.created.push(target),
+                        Err(_) if shared.cancel.load(Relaxed) => {}
+                        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                            out.errors.push(ops::describe(&target, &e));
+                        }
+                        Err(e) => out.errors.push(ops::describe(&template.path, &e)),
+                    }
+                    out
+                })
+                .await;
+            this.finish(&outcome);
+        });
+    }
+
+    /// Si la carpeta aún no existe, se crea: es donde hay que dejar las plantillas.
+    fn open_templates(self: &Rc<Self>) {
+        let folder = templates::folder();
+        match std::fs::create_dir_all(&folder) {
+            Ok(()) => self.pane().navigate(folder),
+            Err(e) => self.toast(&ops::describe(&folder, &e)),
+        }
     }
 
     fn create(self: &Rc<Self>, folder: bool) {

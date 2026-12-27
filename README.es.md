@@ -21,6 +21,7 @@ de Windows.
 - **Comprimir y extraer:** crea ZIP, 7z, TAR.GZ y GZIP; abre también RAR y otros TAR.
 - **Copiar y mover** con velocidad, tiempo restante y el archivo por el que va.
 - **Accesos directos** (enlaces simbólicos) desde el menú contextual.
+- **Plantillas:** «Nuevo» ofrece los archivos de tu carpeta Plantillas.
 - **Papelera**, también la de otros discos, y deshacer.
 - **Discos y USB** en el panel lateral, y «Mostrar en carpeta» desde otros programas.
 - En **español e inglés**.
@@ -128,6 +129,7 @@ Para añadir un idioma, por ejemplo francés:
 | `src/window.rs` | Ventana, barras, atajos y acciones |
 | `src/sidebar.rs` | Panel lateral y discos |
 | `src/speed.rs` | Velocidad y tiempo restante de una copia |
+| `src/templates.rs` | Plantillas del menú «Nuevo» |
 | `src/style.css` | Todo el aspecto visual |
 
 ## Licencia
