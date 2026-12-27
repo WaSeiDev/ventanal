@@ -11,6 +11,7 @@ mod ops;
 mod pane;
 mod pins;
 mod preview;
+mod quick;
 mod rename;
 mod rename_dialog;
 mod sandbox;

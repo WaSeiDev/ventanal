@@ -784,6 +784,17 @@ impl Pane {
         }
     }
 
+    /// Selecciona solo el elemento anterior o el siguiente al primero de los elegidos.
+    pub fn step(&self, by: i32) {
+        let set = self.selection.selection();
+        if set.is_empty() {
+            return;
+        }
+        let next = set.minimum().saturating_add_signed(by).min(self.selection.n_items() - 1);
+        self.selection.select_item(next, true);
+        self.scroll_to(next);
+    }
+
     /// Escribir letras salta al primer elemento que empieza así.
     pub fn type_ahead(&self, c: char) {
         let now = glib::monotonic_time();

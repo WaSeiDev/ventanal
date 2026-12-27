@@ -12,6 +12,7 @@ use crate::ops::{self, Kind, Outcome, Progress};
 use crate::pane::{COLUMNS, Event, Pane, ViewMode, drop_target};
 use crate::pins;
 use crate::preview::Preview;
+use crate::quick::QuickLook;
 use crate::rename;
 use crate::rename_dialog;
 use crate::session;
@@ -68,6 +69,8 @@ pub struct Window {
     pages: gtk::Stack,
     sidebar: Rc<Sidebar>,
     preview: Rc<Preview>,
+    /// La vista rápida, mientras está abierta.
+    quick: RefCell<Option<QuickLook>>,
     preview_split: gtk::Paned,
     preview_button: gtk::Button,
     preview_width: Cell<i32>,
@@ -335,6 +338,7 @@ impl Window {
                 pages: gtk::Stack::new(),
                 sidebar,
                 preview: Preview::new(),
+                quick: RefCell::default(),
                 preview_split: gtk::Paned::new(gtk::Orientation::Horizontal),
                 preview_button,
                 preview_width: Cell::new(settings.preview_width),
@@ -719,6 +723,10 @@ impl Window {
             (gdk::Key::v, true, false, false) => self.paste(),
             (gdk::Key::z, true, false, false) => self.undo_last(),
             (gdk::Key::a, true, false, false) => pane.select_all(),
+            // Escribiendo un nombre, el espacio es parte de él.
+            (gdk::Key::space, false, false, false) if in_files && !pane.typing() && !pane.selected().is_empty() => {
+                self.quick_look();
+            }
             (gdk::Key::F2, false, false, false) => self.rename_selected(),
             (gdk::Key::Delete | gdk::Key::KP_Delete, false, false, _) => self.delete_selected(shift),
             (gdk::Key::BackSpace, false, false, false) => pane.go_back(),
@@ -1023,6 +1031,10 @@ impl Window {
         if self.preview.root.is_visible() {
             self.preview.show(selected.clone());
         }
+        if let Some(quick) = &*self.quick.borrow() {
+            // Si el archivo desaparece mientras se ve, no queda nada que enseñar.
+            if selected.is_empty() { quick.close() } else { quick.show(selected.clone()) }
+        }
         let mut text = trn!("{n} elemento", "{n} elementos", pane.count() as usize);
         if !selected.is_empty() {
             text += "   |   ";
@@ -1156,6 +1168,30 @@ impl Window {
         } else {
             self.preview.clear();
         }
+    }
+
+    fn quick_look(self: &Rc<Self>) {
+        let (step, closed) = (self.me.clone(), self.me.clone());
+        let quick = QuickLook::open(
+            &self.win,
+            self.pane().selected(),
+            move |by| {
+                if let Some(this) = step.upgrade() {
+                    this.pane().step(by);
+                }
+            },
+            move || {
+                // Puede cerrarse desde `sync_status`, que aún tiene la referencia tomada.
+                let closed = closed.clone();
+                glib::idle_add_local_once(move || {
+                    if let Some(this) = closed.upgrade() {
+                        this.quick.take();
+                        this.pane().focus();
+                    }
+                });
+            },
+        );
+        self.quick.replace(Some(quick));
     }
 
     fn set_group(self: &Rc<Self>, group: Option<Group>) {

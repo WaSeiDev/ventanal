@@ -17,6 +17,7 @@ de Windows.
 - **Pestañas**, con arrastrar archivos de una a otra. En «Ver» se puede pedir que se recuperen al
   volver a abrir.
 - **Miniaturas y vista previa** de imágenes, vídeos, PDF y texto.
+- **Vista rápida:** `Espacio` enseña el archivo en grande y las flechas pasan al siguiente.
 - **Página de Inicio** con carpetas ancladas y archivos recientes.
 - **Búsqueda** en subcarpetas, con filtros por tipo, fecha y tamaño, y **grupos** por fecha, tipo o tamaño.
 - **Comprimir y extraer:** crea ZIP, 7z, TAR.GZ y GZIP; abre también RAR y otros TAR.
@@ -76,6 +77,7 @@ Para probarlo sin instalar: `cargo run --release`, o `cargo run --release -- ~/D
 | Ctrl+C / X / V / Z | Copiar, cortar, pegar, deshacer |
 | Ctrl+Mayús+C | Copiar como ruta |
 | Ctrl+Mayús+N | Nueva carpeta |
+| Espacio | Vista rápida |
 | F2, Supr, Mayús+Supr | Renombrar, papelera, eliminar definitivamente |
 | Ctrl+H | Mostrar ocultos |
 | Arrastrar a una pestaña | Mover ahí; esperando encima, se abre |
@@ -129,6 +131,7 @@ Para añadir un idioma, por ejemplo francés:
 | `src/search.rs` | Búsqueda en subcarpetas |
 | `src/filters.rs` | Filtros de la búsqueda |
 | `src/preview.rs` | Panel de vista previa (los PDF necesitan `poppler`) |
+| `src/quick.rs` | Vista rápida |
 | `src/thumbs.rs` | Miniaturas y su caché |
 | `src/sandbox.rs` | Lectura de imágenes, vídeos y PDF en un proceso encerrado |
 | `src/window.rs` | Ventana, barras, atajos y acciones |

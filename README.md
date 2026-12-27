@@ -16,6 +16,7 @@ you come from Windows. *Ventanal* is Spanish for a large window.
 
 - **Tabs**, with drag and drop of files between them. "View" has an option to reopen them next time.
 - **Thumbnails and previews** of images, videos, PDFs and text.
+- **Quick look:** `Space` shows the file large and the arrows move to the next one.
 - **Home page** with pinned folders and recent files.
 - **Search** in subfolders, with filters by type, date and size, and **grouping** by date, type or size.
 - **Compress and extract:** creates ZIP, 7z, TAR.GZ and GZIP; also opens RAR and other TAR files.
@@ -74,6 +75,7 @@ To try it without installing: `cargo run --release`, or `cargo run --release -- 
 | Ctrl+C / X / V / Z | Copy, cut, paste, undo |
 | Ctrl+Shift+C | Copy as path |
 | Ctrl+Shift+N | New folder |
+| Space | Quick look |
 | F2, Del, Shift+Del | Rename, recycle bin, delete permanently |
 | Ctrl+H | Show hidden items |
 | Drag onto a tab | Move there; hover to open it |
