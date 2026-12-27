@@ -814,6 +814,15 @@ impl Pane {
         }
     }
 
+    /// Deja el foco del teclado en lo seleccionado, no donde estuviera antes.
+    pub fn focus_selection(&self) {
+        self.focus();
+        let set = self.selection.selection();
+        if !set.is_empty() {
+            self.scroll_to(set.minimum());
+        }
+    }
+
     pub fn typing(&self) -> bool {
         let typed = self.typed.borrow();
         !typed.0.is_empty() && glib::monotonic_time() - typed.1 < 1_000_000

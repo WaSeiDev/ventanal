@@ -1186,7 +1186,7 @@ impl Window {
                 glib::idle_add_local_once(move || {
                     if let Some(this) = closed.upgrade() {
                         this.quick.take();
-                        this.pane().focus();
+                        this.pane().focus_selection();
                     }
                 });
             },
