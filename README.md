@@ -14,7 +14,7 @@ you come from Windows. *Ventanal* is Spanish for a large window.
 
 ## Features
 
-- **Tabs**, with drag and drop of files between them.
+- **Tabs**, with drag and drop of files between them. "View" has an option to reopen them next time.
 - **Thumbnails and previews** of images, videos, PDFs and text.
 - **Home page** with pinned folders and recent files.
 - **Search** in subfolders, and **grouping** by date, type or size.

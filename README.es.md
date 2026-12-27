@@ -14,7 +14,8 @@ de Windows.
 
 ## Qué hace
 
-- **Pestañas**, con arrastrar archivos de una a otra.
+- **Pestañas**, con arrastrar archivos de una a otra. En «Ver» se puede pedir que se recuperen al
+  volver a abrir.
 - **Miniaturas y vista previa** de imágenes, vídeos, PDF y texto.
 - **Página de Inicio** con carpetas ancladas y archivos recientes.
 - **Búsqueda** en subcarpetas y **grupos** por fecha, tipo o tamaño.
@@ -130,6 +131,7 @@ Para añadir un idioma, por ejemplo francés:
 | `src/sidebar.rs` | Panel lateral y discos |
 | `src/speed.rs` | Velocidad y tiempo restante de una copia |
 | `src/templates.rs` | Plantillas del menú «Nuevo» |
+| `src/session.rs` | Pestañas que se recuperan al volver a abrir |
 | `src/style.css` | Todo el aspecto visual |
 
 ## Licencia

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ventanal\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:47+0000\n"
+"POT-Creation-Date: 2026-12-27 23:48+0000\n"
 "PO-Revision-Date: 2026-12-27 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -624,6 +624,10 @@ msgstr "Don't group"
 #: src/window.rs
 msgid "Elementos ocultos (Ctrl+H)"
 msgstr "Hidden items (Ctrl+H)"
+
+#: src/window.rs
+msgid "Recuperar las pestañas al abrir"
+msgstr "Reopen tabs on start"
 
 #: src/window.rs
 msgid "Restaurar"

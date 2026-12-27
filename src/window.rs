@@ -11,6 +11,7 @@ use crate::ops::{self, Kind, Outcome, Progress};
 use crate::pane::{COLUMNS, Event, Pane, ViewMode, drop_target};
 use crate::pins;
 use crate::preview::Preview;
+use crate::session;
 use crate::settings::Settings;
 use crate::sidebar::{self, Sidebar};
 use crate::speed::Speed;
@@ -84,6 +85,8 @@ pub struct Window {
     undo: RefCell<Vec<Undo>>,
     show_hidden: Rc<Cell<bool>>,
     view: Cell<ViewMode>,
+    /// Sus pestañas son las que se recuperarán: solo una ventana abierta sin pedir nada concreto.
+    keeps_session: Cell<bool>,
 }
 
 fn icon_button(icon: &str, tip: &str) -> gtk::Button {
@@ -116,7 +119,16 @@ fn paths(entries: &[Entry]) -> Vec<PathBuf> {
 
 impl Window {
     pub fn open(app: &adw::Application, paths: Vec<PathBuf>) {
+        // Con otra ventana abierta, recuperar las pestañas solo las duplicaría.
+        let plain = paths.is_empty() && app.windows().is_empty();
         let this = Self::build(app);
+        let restored = session::load().filter(|_| plain);
+        if let Some((tabs, active)) = &restored {
+            for path in tabs {
+                this.add_tab(path.clone());
+            }
+            this.select_tab(*active);
+        }
         for path in paths {
             let absolute = std::path::absolute(&path).unwrap_or(path);
             if home::is_page(&absolute) || absolute.is_dir() {
@@ -130,6 +142,9 @@ impl Window {
         if this.tabs.borrow().is_empty() {
             this.add_tab(home::page());
         }
+        // Ahora y no antes: a medio recuperar se guardaría una lista incompleta.
+        this.keeps_session.set(plain);
+        this.save_session();
         this.win.present();
         this.pane().focus();
     }
@@ -313,6 +328,7 @@ impl Window {
                 undo: RefCell::default(),
                 show_hidden: Rc::new(Cell::new(settings.show_hidden)),
                 view: Cell::new(settings.view),
+                keeps_session: Cell::new(false),
             }
         });
 
@@ -529,6 +545,7 @@ impl Window {
                 preview_width: this.preview_width.get(),
             }
             .save();
+            this.save_session();
             keep.take();
             glib::Propagation::Proceed
         });
@@ -772,6 +789,26 @@ impl Window {
         self.select_tab(next);
         self.tab_box.remove(&tab.header);
         self.pages.remove(&tab.pane.root);
+        self.save_session();
+    }
+
+    /// Se guarda con cada cambio: al cerrar la sesión del escritorio nadie avisa a las ventanas.
+    fn save_session(&self) {
+        if self.keeps_session.get() && session::enabled() {
+            let tabs: Vec<PathBuf> = self.tabs.borrow().iter().map(|t| t.pane.path()).collect();
+            session::save(&tabs, self.current.get());
+        }
+    }
+
+    fn toggle_session(&self) {
+        let on = !session::enabled();
+        if on {
+            self.keeps_session.set(true);
+            session::save(&[self.pane().path()], 0);
+            self.save_session();
+        } else {
+            session::disable();
+        }
     }
 
     fn pane_event(self: &Rc<Self>, pane: &Rc<Pane>, event: Event) {
@@ -827,6 +864,7 @@ impl Window {
             button.set_sensitive(!pane.is_home());
         }
         self.sidebar.set_current(&path);
+        self.save_session();
         self.address.set_visible_child_name("crumbs");
 
         while let Some(child) = self.crumbs.first_child() {
@@ -1046,6 +1084,8 @@ impl Window {
         menu.separator();
         menu.choice(tr!("Panel de vista previa (Alt+P)"), self.preview.root.is_visible(), self.act(|w| w.toggle_preview()));
         menu.choice(tr!("Elementos ocultos (Ctrl+H)"), pane.hidden_shown(), self.act(|w| w.toggle_hidden()));
+        menu.separator();
+        menu.choice(tr!("Recuperar las pestañas al abrir"), session::enabled(), self.act(|w| w.toggle_session()));
     }
 
     fn context_menu(self: &Rc<Self>, x: f64, y: f64) {
