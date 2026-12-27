@@ -3,6 +3,7 @@
 use crate::archive::{self, Format};
 use crate::conflict::{self, Conflict};
 use crate::entry::{self, Entry};
+use crate::filters;
 use crate::group::{self, Group};
 use crate::home;
 use crate::i18n;
@@ -79,6 +80,12 @@ pub struct Window {
     path_entry: gtk::Entry,
     suggestions: OnceCell<Rc<Suggestions>>,
     search: gtk::SearchEntry,
+    filter_button: gtk::Button,
+    filter_bar: gtk::Box,
+    /// Tipo, fecha y tamaño.
+    filter_picks: [gtk::DropDown; 3],
+    /// Mientras los botones se ponen al día no se aplica lo que dicen a medias.
+    syncing_filters: Cell<bool>,
     needs_selection: Vec<gtk::Button>,
     /// No sirven en Inicio, que no es una carpeta.
     needs_folder: [gtk::Button; 2],
@@ -254,6 +261,22 @@ impl Window {
         let search = gtk::SearchEntry::builder().width_request(240).margin_start(6).build();
         search.add_css_class("search");
         nav.append(&search);
+        let filter_button = gtk::Button::with_label(tr!("Filtros"));
+        filter_button.add_css_class("flat");
+        filter_button.set_tooltip_text(Some(tr!("Filtrar por tipo, fecha y tamaño")));
+        nav.append(&filter_button);
+
+        let filter_bar = bar("filter-bar", 8);
+        let filter_picks = [&filters::KINDS[..], &filters::DATES[..], &filters::SIZES[..]].map(|names| {
+            let names: Vec<&str> = names.iter().map(|name| i18n::text(name)).collect();
+            let pick = gtk::DropDown::from_strings(&names);
+            filter_bar.append(&pick);
+            pick
+        });
+        let clear_filters = gtk::Button::with_label(tr!("Quitar filtros"));
+        clear_filters.add_css_class("flat");
+        filter_bar.append(&clear_filters);
+        filter_bar.set_visible(false);
 
         // Fila 3: comandos.
         let commands = bar("command-bar", 2);
@@ -324,6 +347,10 @@ impl Window {
                 path_entry,
                 suggestions: OnceCell::new(),
                 search,
+                filter_button,
+                filter_bar,
+                filter_picks,
+                syncing_filters: Cell::new(false),
                 needs_selection: vec![cut.clone(), copy.clone(), trash.clone()],
                 needs_folder: [new_button.clone(), paste.clone()],
                 rename,
@@ -360,6 +387,7 @@ impl Window {
         layout.append(&handle);
         layout.append(&nav);
         layout.append(&commands);
+        layout.append(&this.filter_bar);
         layout.append(&paned);
         layout.append(&this.operations);
         layout.append(&status_bar);
@@ -374,6 +402,29 @@ impl Window {
         this.on(&this.forward, |w| w.pane().go_forward());
         this.on(&this.up, |w| w.pane().go_up());
         this.on(&refresh, |w| w.pane().load());
+        this.on(&this.filter_button, |w| {
+            // Ocultar la barra quita los filtros: activos y sin verse despistarían.
+            if w.filter_bar.is_visible() {
+                w.clear_filters();
+                w.filter_bar.set_visible(false);
+                w.pane().focus();
+            } else {
+                w.filter_bar.set_visible(true);
+                w.filter_picks[0].grab_focus();
+            }
+        });
+        this.on(&clear_filters, |w| {
+            w.clear_filters();
+            w.pane().focus();
+        });
+        for pick in &this.filter_picks {
+            let weak = this.me.clone();
+            pick.connect_selected_notify(move |_| {
+                if let Some(this) = weak.upgrade() {
+                    this.apply_filters();
+                }
+            });
+        }
         this.on(&cut, |w| w.copy_selection(Kind::Move));
         this.on(&copy, |w| w.copy_selection(Kind::Copy));
         this.on(&paste, |w| w.paste());
@@ -791,6 +842,7 @@ impl Window {
         self.view.set(pane.folder_mode());
         // Primero el texto de búsqueda propio de la pestaña, para no filtrar con el de otra.
         self.search.set_text(&pane.query());
+        self.sync_filters();
         self.sync_location();
         self.sync_status();
         pane.focus();
@@ -839,6 +891,7 @@ impl Window {
             Event::Navigated => {
                 if active {
                     self.search.set_text("");
+                    self.sync_filters();
                 }
                 self.sync_location();
             }
@@ -866,6 +919,33 @@ impl Window {
     }
 
     // --- Barras ---
+
+    fn apply_filters(&self) {
+        if self.syncing_filters.get() {
+            return;
+        }
+        let [kind, date, size] = self.filter_picks.each_ref().map(gtk::DropDown::selected);
+        self.pane().set_filters(filters::Choice { kind, date, size });
+    }
+
+    fn clear_filters(&self) {
+        for pick in &self.filter_picks {
+            pick.set_selected(0);
+        }
+    }
+
+    /// Los botones enseñan los filtros de la pestaña abierta.
+    fn sync_filters(&self) {
+        let choice = self.pane().filters();
+        self.syncing_filters.set(true);
+        for (pick, value) in self.filter_picks.iter().zip([choice.kind, choice.date, choice.size]) {
+            pick.set_selected(value);
+        }
+        self.syncing_filters.set(false);
+        if choice != filters::Choice::default() {
+            self.filter_bar.set_visible(true);
+        }
+    }
 
     fn sync_location(self: &Rc<Self>) {
         for tab in self.tabs.borrow().iter() {

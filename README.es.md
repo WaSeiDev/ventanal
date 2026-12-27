@@ -18,7 +18,7 @@ de Windows.
   volver a abrir.
 - **Miniaturas y vista previa** de imágenes, vídeos, PDF y texto.
 - **Página de Inicio** con carpetas ancladas y archivos recientes.
-- **Búsqueda** en subcarpetas y **grupos** por fecha, tipo o tamaño.
+- **Búsqueda** en subcarpetas, con filtros por tipo, fecha y tamaño, y **grupos** por fecha, tipo o tamaño.
 - **Comprimir y extraer:** crea ZIP, 7z, TAR.GZ y GZIP; abre también RAR y otros TAR.
 - **Copiar y mover** con velocidad, tiempo restante y el archivo por el que va.
 - **Accesos directos** (enlaces simbólicos) desde el menú contextual.
@@ -127,6 +127,7 @@ Para añadir un idioma, por ejemplo francés:
 | `src/home.rs` | Página de Inicio y archivos recientes |
 | `src/pins.rs` | Carpetas ancladas a Acceso rápido |
 | `src/search.rs` | Búsqueda en subcarpetas |
+| `src/filters.rs` | Filtros de la búsqueda |
 | `src/preview.rs` | Panel de vista previa (los PDF necesitan `poppler`) |
 | `src/thumbs.rs` | Miniaturas y su caché |
 | `src/sandbox.rs` | Lectura de imágenes, vídeos y PDF en un proceso encerrado |

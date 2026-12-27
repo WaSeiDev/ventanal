@@ -17,7 +17,7 @@ you come from Windows. *Ventanal* is Spanish for a large window.
 - **Tabs**, with drag and drop of files between them. "View" has an option to reopen them next time.
 - **Thumbnails and previews** of images, videos, PDFs and text.
 - **Home page** with pinned folders and recent files.
-- **Search** in subfolders, and **grouping** by date, type or size.
+- **Search** in subfolders, with filters by type, date and size, and **grouping** by date, type or size.
 - **Compress and extract:** creates ZIP, 7z, TAR.GZ and GZIP; also opens RAR and other TAR files.
 - **Copy and move** showing speed, time left and the current file.
 - **Shortcuts** (symbolic links) from the context menu.

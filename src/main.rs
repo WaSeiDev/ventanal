@@ -2,6 +2,7 @@ mod archive;
 mod conflict;
 mod entry;
 mod filemanager;
+mod filters;
 mod group;
 mod home;
 mod i18n;

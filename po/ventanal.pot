@@ -134,6 +134,86 @@ msgstr ""
 msgid "Disco local (/)"
 msgstr ""
 
+#: src/filters.rs
+msgid "Cualquier tipo"
+msgstr ""
+
+#: src/filters.rs src/group.rs
+msgid "Carpetas"
+msgstr ""
+
+#: src/filters.rs
+msgid "Imágenes"
+msgstr ""
+
+#: src/filters.rs
+msgid "Documentos"
+msgstr ""
+
+#: src/filters.rs
+msgid "Vídeos"
+msgstr ""
+
+#: src/filters.rs
+msgid "Música"
+msgstr ""
+
+#: src/filters.rs
+msgid "Archivos comprimidos"
+msgstr ""
+
+#: src/filters.rs
+msgid "Cualquier fecha"
+msgstr ""
+
+#: src/filters.rs src/group.rs
+msgid "Hoy"
+msgstr ""
+
+#: src/filters.rs src/group.rs
+msgid "Ayer"
+msgstr ""
+
+#: src/filters.rs src/group.rs
+msgid "Esta semana"
+msgstr ""
+
+#: src/filters.rs src/group.rs
+msgid "Este mes"
+msgstr ""
+
+#: src/filters.rs src/group.rs
+msgid "Este año"
+msgstr ""
+
+#: src/filters.rs
+msgid "Antes de este año"
+msgstr ""
+
+#: src/filters.rs
+msgid "Cualquier tamaño"
+msgstr ""
+
+#: src/filters.rs src/group.rs
+msgid "Vacío"
+msgstr ""
+
+#: src/filters.rs
+msgid "Pequeño (hasta 1 MB)"
+msgstr ""
+
+#: src/filters.rs src/group.rs
+msgid "Mediano (1 - 128 MB)"
+msgstr ""
+
+#: src/filters.rs src/group.rs
+msgid "Grande (128 MB - 1 GB)"
+msgstr ""
+
+#: src/filters.rs
+msgid "Enorme (más de 1 GB)"
+msgstr ""
+
 #: src/group.rs
 msgid "Agrupar por fecha"
 msgstr ""
@@ -151,23 +231,7 @@ msgid "Más adelante"
 msgstr ""
 
 #: src/group.rs
-msgid "Hoy"
-msgstr ""
-
-#: src/group.rs
-msgid "Ayer"
-msgstr ""
-
-#: src/group.rs
-msgid "Esta semana"
-msgstr ""
-
-#: src/group.rs
 msgid "La semana pasada"
-msgstr ""
-
-#: src/group.rs
-msgid "Este mes"
 msgstr ""
 
 #: src/group.rs
@@ -175,15 +239,7 @@ msgid "El mes pasado"
 msgstr ""
 
 #: src/group.rs
-msgid "Este año"
-msgstr ""
-
-#: src/group.rs
 msgid "Hace mucho tiempo"
-msgstr ""
-
-#: src/group.rs
-msgid "Carpetas"
 msgstr ""
 
 #: src/group.rs
@@ -195,23 +251,11 @@ msgid "Enorme (1 - 4 GB)"
 msgstr ""
 
 #: src/group.rs
-msgid "Grande (128 MB - 1 GB)"
-msgstr ""
-
-#: src/group.rs
-msgid "Mediano (1 - 128 MB)"
-msgstr ""
-
-#: src/group.rs
 msgid "Pequeño (16 KB - 1 MB)"
 msgstr ""
 
 #: src/group.rs
 msgid "Diminuto (0 - 16 KB)"
-msgstr ""
-
-#: src/group.rs
-msgid "Vacío"
 msgstr ""
 
 #: src/ops.rs
@@ -578,6 +622,18 @@ msgstr ""
 
 #: src/window.rs
 msgid "Actualizar (F5)"
+msgstr ""
+
+#: src/window.rs
+msgid "Filtros"
+msgstr ""
+
+#: src/window.rs
+msgid "Filtrar por tipo, fecha y tamaño"
+msgstr ""
+
+#: src/window.rs
+msgid "Quitar filtros"
 msgstr ""
 
 #: src/window.rs

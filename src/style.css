@@ -57,6 +57,8 @@ window.ventanal {
 .nav-bar { background: var(--w-layer); padding: 8px 10px; }
 .command-bar { background: var(--w-layer); padding: 4px 10px; border-top: 1px solid var(--w-line); border-bottom: 1px solid var(--w-line); }
 .command-bar separator { margin: 6px; }
+.filter-bar { background: var(--w-layer); padding: 4px 10px; border-bottom: 1px solid var(--w-line); }
+.ventanal .filter-bar dropdown > button { min-height: 26px; font-weight: normal; }
 .address, .ventanal entry.search {
   background: var(--w-field); border-radius: 4px; min-height: 32px;
   border: 1px solid var(--w-line); color: var(--w-text); box-shadow: none; outline: none;

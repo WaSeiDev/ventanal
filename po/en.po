@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ventanal\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:49+0000\n"
+"POT-Creation-Date: 2026-12-27 23:50+0000\n"
 "PO-Revision-Date: 2026-12-27 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -130,6 +130,86 @@ msgstr "Recycle Bin"
 msgid "Disco local (/)"
 msgstr "Local Disk (/)"
 
+#: src/filters.rs
+msgid "Cualquier tipo"
+msgstr "Any type"
+
+#: src/filters.rs src/group.rs
+msgid "Carpetas"
+msgstr "Folders"
+
+#: src/filters.rs
+msgid "Imágenes"
+msgstr "Pictures"
+
+#: src/filters.rs
+msgid "Documentos"
+msgstr "Documents"
+
+#: src/filters.rs
+msgid "Vídeos"
+msgstr "Videos"
+
+#: src/filters.rs
+msgid "Música"
+msgstr "Music"
+
+#: src/filters.rs
+msgid "Archivos comprimidos"
+msgstr "Compressed files"
+
+#: src/filters.rs
+msgid "Cualquier fecha"
+msgstr "Any date"
+
+#: src/filters.rs src/group.rs
+msgid "Hoy"
+msgstr "Today"
+
+#: src/filters.rs src/group.rs
+msgid "Ayer"
+msgstr "Yesterday"
+
+#: src/filters.rs src/group.rs
+msgid "Esta semana"
+msgstr "Earlier this week"
+
+#: src/filters.rs src/group.rs
+msgid "Este mes"
+msgstr "Earlier this month"
+
+#: src/filters.rs src/group.rs
+msgid "Este año"
+msgstr "Earlier this year"
+
+#: src/filters.rs
+msgid "Antes de este año"
+msgstr "Before this year"
+
+#: src/filters.rs
+msgid "Cualquier tamaño"
+msgstr "Any size"
+
+#: src/filters.rs src/group.rs
+msgid "Vacío"
+msgstr "Empty"
+
+#: src/filters.rs
+msgid "Pequeño (hasta 1 MB)"
+msgstr "Small (up to 1 MB)"
+
+#: src/filters.rs src/group.rs
+msgid "Mediano (1 - 128 MB)"
+msgstr "Medium (1 - 128 MB)"
+
+#: src/filters.rs src/group.rs
+msgid "Grande (128 MB - 1 GB)"
+msgstr "Large (128 MB - 1 GB)"
+
+#: src/filters.rs
+msgid "Enorme (más de 1 GB)"
+msgstr "Huge (over 1 GB)"
+
 #: src/group.rs
 msgid "Agrupar por fecha"
 msgstr "Group by date"
@@ -147,40 +227,16 @@ msgid "Más adelante"
 msgstr "Later"
 
 #: src/group.rs
-msgid "Hoy"
-msgstr "Today"
-
-#: src/group.rs
-msgid "Ayer"
-msgstr "Yesterday"
-
-#: src/group.rs
-msgid "Esta semana"
-msgstr "Earlier this week"
-
-#: src/group.rs
 msgid "La semana pasada"
 msgstr "Last week"
-
-#: src/group.rs
-msgid "Este mes"
-msgstr "Earlier this month"
 
 #: src/group.rs
 msgid "El mes pasado"
 msgstr "Last month"
 
 #: src/group.rs
-msgid "Este año"
-msgstr "Earlier this year"
-
-#: src/group.rs
 msgid "Hace mucho tiempo"
 msgstr "A long time ago"
-
-#: src/group.rs
-msgid "Carpetas"
-msgstr "Folders"
 
 #: src/group.rs
 msgid "Gigantesco (más de 4 GB)"
@@ -191,24 +247,12 @@ msgid "Enorme (1 - 4 GB)"
 msgstr "Huge (1 - 4 GB)"
 
 #: src/group.rs
-msgid "Grande (128 MB - 1 GB)"
-msgstr "Large (128 MB - 1 GB)"
-
-#: src/group.rs
-msgid "Mediano (1 - 128 MB)"
-msgstr "Medium (1 - 128 MB)"
-
-#: src/group.rs
 msgid "Pequeño (16 KB - 1 MB)"
 msgstr "Small (16 KB - 1 MB)"
 
 #: src/group.rs
 msgid "Diminuto (0 - 16 KB)"
 msgstr "Tiny (0 - 16 KB)"
-
-#: src/group.rs
-msgid "Vacío"
-msgstr "Empty"
 
 #: src/ops.rs
 msgid "Operación cancelada"
@@ -578,6 +622,18 @@ msgstr "Up one level (Alt+Up)"
 #: src/window.rs
 msgid "Actualizar (F5)"
 msgstr "Refresh (F5)"
+
+#: src/window.rs
+msgid "Filtros"
+msgstr "Filters"
+
+#: src/window.rs
+msgid "Filtrar por tipo, fecha y tamaño"
+msgstr "Filter by type, date and size"
+
+#: src/window.rs
+msgid "Quitar filtros"
+msgstr "Clear filters"
 
 #: src/window.rs
 msgid "Nuevo"

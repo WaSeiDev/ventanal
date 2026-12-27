@@ -1,6 +1,7 @@
 //! Búsqueda por nombre en subcarpetas, en su propio hilo.
 
 use crate::entry::{self, Entry};
+use crate::filters::Filters;
 use crate::ops;
 use gtk::glib;
 use std::collections::{HashSet, VecDeque};
@@ -53,12 +54,12 @@ impl Drop for Search {
 
 impl Search {
     /// Con `top` incluye también lo que está directamente en `root`.
-    pub fn start(root: PathBuf, words: Vec<String>, hidden: bool, top: bool) -> Self {
+    pub fn start(root: PathBuf, words: Vec<String>, filters: Filters, hidden: bool, top: bool) -> Self {
         let shared = Arc::<Shared>::default();
         let worker = shared.clone();
         // Hilo propio: una carpeta de red atascada no debe ocupar los que usa el resto del programa.
         std::thread::spawn(move || {
-            walk(&root, &words, hidden, top, &worker);
+            walk(&root, &words, &filters, hidden, top, &worker);
             worker.done.store(true, std::sync::atomic::Ordering::Release);
         });
         Self(shared)
@@ -78,7 +79,7 @@ impl Search {
 
 /// Recorre por niveles, para que lo más cercano salga antes. Hay tres colas: carpetas normales,
 /// las que cuelgan de un enlace y las de otros discos, que pueden ser lentas.
-fn walk(root: &Path, words: &[String], hidden: bool, top: bool, shared: &Shared) {
+fn walk(root: &Path, words: &[String], filters: &Filters, hidden: bool, top: bool, shared: &Shared) {
     let Ok(meta) = fs::metadata(root) else { return };
     let real_root = fs::canonicalize(root).unwrap_or_else(|_| root.to_owned());
     let virtual_mounts = ops::virtual_mounts();
@@ -100,7 +101,10 @@ fn walk(root: &Path, words: &[String], hidden: bool, top: bool, shared: &Shared)
                 continue;
             }
             // Lo que está directamente en la carpeta abierta ya lo muestra ella.
-            if (top || dir != root) && matches(&fold(&name), words) && let Some(entry) = entry::read(&child.path()) {
+            if (top || dir != root)
+                && matches(&fold(&name), words)
+                && let Some(entry) = entry::read(&child.path()).filter(|e| filters.matches(e))
+            {
                 shared.found.lock().expect("resultados").push(entry);
                 total += 1;
                 if total == MAX_RESULTS {
@@ -135,7 +139,7 @@ mod tests {
 
     fn find(root: &Path, query: &str, hidden: bool) -> Vec<String> {
         let shared = Shared::default();
-        walk(root, &words(query), hidden, false, &shared);
+        walk(root, &words(query), &Filters::default(), hidden, false, &shared);
         let found = shared.found.into_inner().unwrap();
         found.iter().map(|e| e.path.strip_prefix(root).unwrap().to_string_lossy().into_owned()).collect()
     }
@@ -146,7 +150,7 @@ mod tests {
         fs::write(tmp.path().join("nota.txt"), "").unwrap();
         for top in [true, false] {
             let shared = Shared::default();
-            walk(tmp.path(), &words("nota"), false, top, &shared);
+            walk(tmp.path(), &words("nota"), &Filters::default(), false, top, &shared);
             assert_eq!(shared.found.into_inner().unwrap().len(), usize::from(top));
         }
     }
@@ -195,7 +199,7 @@ mod tests {
         let spec = std::env::var("VENTANAL_SEARCH").expect("VENTANAL_SEARCH");
         let (root, query) = spec.split_once('|').expect("carpeta|consulta");
         let start = std::time::Instant::now();
-        let search = Search::start(root.into(), words(query), false, false);
+        let search = Search::start(root.into(), words(query), Filters::default(), false, false);
         let (mut total, mut first) = (0, None);
         loop {
             let (found, done) = search.take();
