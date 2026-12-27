@@ -5,6 +5,8 @@
 Explorador de archivos para Linux (Wayland), en Rust y GTK4, con un diseño familiar para quien viene
 de Windows.
 
+[![Tests](https://github.com/WaSeiDev/ventanal/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/WaSeiDev/ventanal/actions/workflows/tests.yml)
+
 ![Ventanal con dos pestañas, miniaturas y el panel de vista previa](docs/captura.png)
 
 > Proyecto independiente, sin relación con Microsoft ni respaldado por ella. Windows es una marca
@@ -40,7 +42,11 @@ sudo pacman -S --needed rust gtk4 libadwaita bubblewrap 7zip libarchive poppler 
 | `poppler` | PDF | Sin miniatura ni vista previa |
 | `ffmpegthumbnailer` | Vídeo y audio | Sin miniatura ni vista previa |
 
-En otras distribuciones los nombres cambian y no está probado.
+En Fedora, 7-Zip viene sin RAR. Ventanal usa entonces `libarchive`, que no abre los RAR con contraseña
+ni divididos.
+
+En otras distribuciones los nombres cambian. Los tests automáticos se ejecutan también en Fedora; en las
+demás no está probado.
 
 Después, en la carpeta del proyecto:
 

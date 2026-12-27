@@ -15,6 +15,7 @@ use std::io::{self, Read, Write};
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::LazyLock;
 use std::sync::atomic::Ordering::Relaxed;
 use std::time::{Duration, Instant};
 
@@ -101,6 +102,21 @@ fn is_later_part(name: &str) -> bool {
     let mut pieces = name.rsplit('.');
     pieces.next().is_some_and(|e| e.eq_ignore_ascii_case("rar"))
         && pieces.next().and_then(part_number).is_some_and(|n| n > 1)
+}
+
+fn is_rar(name: &str) -> bool {
+    name.to_ascii_lowercase().ends_with(".rar")
+}
+
+/// En Fedora y otras, 7-Zip viene sin RAR por su licencia. `bsdtar` lo lee con código libre, aunque
+/// no admite contraseñas ni archivos divididos.
+static SEVENZIP_READS_RAR: LazyLock<bool> = LazyLock::new(|| {
+    let formats = Command::new("7z").arg("i").stdin(Stdio::null()).output();
+    formats.is_ok_and(|o| lists_rar(&String::from_utf8_lossy(&o.stdout)))
+});
+
+fn lists_rar(formats: &str) -> bool {
+    formats.lines().any(|l| l.split_whitespace().any(|word| word == "Rar5"))
 }
 
 enum Failure {
@@ -294,7 +310,10 @@ fn extract_one(
     trusted: bool,
     progress: &Progress,
 ) -> Result<Vec<PathBuf>, Failure> {
-    let (tool, stem) = classify(name).ok_or_else(|| Failure::Other(tr!("formato no reconocido").into()))?;
+    let (mut tool, stem) = classify(name).ok_or_else(|| Failure::Other(tr!("formato no reconocido").into()))?;
+    if is_rar(name) && !*SEVENZIP_READS_RAR {
+        tool = Tool::Tar;
+    }
     let work = Workspace::new(dest)?;
     let inside = work.0.join("contenido");
     fs::create_dir(&inside)?;
@@ -959,5 +978,9 @@ tar("duro", [("f", (H, target + "/importante")), ("f", None)])
         let got = unpack(&e.out.join("x.rar"), true, "");
         assert!(got.errors.is_empty(), "{:?}", got.errors);
         assert_eq!(fs::read(e.out.join("x/a.txt")).unwrap(), data);
+        // El camino de las distribuciones en las que 7-Zip no trae RAR.
+        let direct = Command::new("bsdtar").args(["-x", "-O", "-f"]).arg(e.out.join("x.rar")).output().unwrap();
+        assert_eq!(direct.stdout, data);
+        assert!(lists_rar("   0  F     Rar5   rar r00") && !lists_rar("   0  C  zip  zip z01 zipx jar"));
     }
 }

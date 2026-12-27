@@ -5,6 +5,8 @@
 A file explorer for Linux (Wayland), written in Rust and GTK4, with a layout that feels familiar if
 you come from Windows. *Ventanal* is Spanish for a large window.
 
+[![Tests](https://github.com/WaSeiDev/ventanal/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/WaSeiDev/ventanal/actions/workflows/tests.yml)
+
 ![Ventanal with two tabs, thumbnails and the preview pane](docs/screenshot.png)
 
 > Independent project, not affiliated with or endorsed by Microsoft. Windows is a trademark of the
@@ -40,7 +42,11 @@ sudo pacman -S --needed rust gtk4 libadwaita bubblewrap 7zip libarchive poppler 
 | `poppler` | PDF | No thumbnail or preview |
 | `ffmpegthumbnailer` | Video and audio | No thumbnail or preview |
 
-Package names differ on other distributions, which haven't been tested.
+On Fedora, 7-Zip comes without RAR support. Ventanal then uses `libarchive`, which can't open
+password-protected or split RAR files.
+
+Package names differ on other distributions. The automated tests also run on Fedora; others haven't been
+tested.
 
 Then, in the project folder:
 
