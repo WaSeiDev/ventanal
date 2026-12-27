@@ -1,0 +1,76 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, ci]
+  pull_request:
+  # Una vez por semana, aunque no cambie nada: para enterarse de fallos nuevos en las bibliotecas y
+  # de si algo deja de compilar con versiones recientes.
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+# El código de los pull requests es ajeno: solo puede leer el repositorio.
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Arch Linux
+            image: archlinux:latest
+            install: >-
+              pacman -Syu --noconfirm --needed base-devel git rust gtk4 libadwaita bubblewrap 7zip
+              libarchive poppler python desktop-file-utils cargo-audit
+          - name: Fedora
+            image: fedora:latest
+            install: >-
+              dnf install -y --setopt=install_weak_deps=False git gcc rust cargo gtk4-devel
+              libadwaita-devel /usr/bin/bwrap /usr/bin/7z /usr/bin/bsdtar /usr/bin/pdftoppm
+              /usr/bin/python3 /usr/bin/desktop-file-validate util-linux shadow-utils
+    container:
+      image: ${{ matrix.image }}
+      # Hace falta para que bwrap pueda crear sus encierros dentro del contenedor.
+      options: --privileged
+    steps:
+      - name: Instalar dependencias
+        run: ${{ matrix.install }}
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Los tests comprueban permisos, y a root no se le aplican.
+      - name: Preparar un usuario normal
+        run: |
+          sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          useradd -m prueba
+          chown -R prueba: .
+          runuser -u prueba -- bwrap --unshare-all --ro-bind / / true
+
+      - name: Versiones
+        run: rustc --version; pkg-config --modversion gtk4 libadwaita-1
+
+      - name: Tests
+        run: runuser -u prueba -- env HOME=/home/prueba cargo test --locked
+
+      - name: Avisos del compilador
+        if: matrix.name == 'Arch Linux'
+        run: runuser -u prueba -- env HOME=/home/prueba cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Archivo .desktop
+        run: desktop-file-validate data/*.desktop
+
+      - name: Fallos conocidos en las bibliotecas
+        if: matrix.name == 'Arch Linux'
+        run: runuser -u prueba -- env HOME=/home/prueba cargo audit
