@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ventanal\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 21:14+0100\n"
+"POT-Creation-Date: 2026-12-28 00:03+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -134,6 +134,86 @@ msgstr ""
 msgid "Disco local (/)"
 msgstr ""
 
+#: src/filters.rs
+msgid "Cualquier tipo"
+msgstr ""
+
+#: src/filters.rs src/group.rs
+msgid "Carpetas"
+msgstr ""
+
+#: src/filters.rs
+msgid "Imágenes"
+msgstr ""
+
+#: src/filters.rs
+msgid "Documentos"
+msgstr ""
+
+#: src/filters.rs
+msgid "Vídeos"
+msgstr ""
+
+#: src/filters.rs
+msgid "Música"
+msgstr ""
+
+#: src/filters.rs
+msgid "Archivos comprimidos"
+msgstr ""
+
+#: src/filters.rs
+msgid "Cualquier fecha"
+msgstr ""
+
+#: src/filters.rs src/group.rs
+msgid "Hoy"
+msgstr ""
+
+#: src/filters.rs src/group.rs
+msgid "Ayer"
+msgstr ""
+
+#: src/filters.rs src/group.rs
+msgid "Esta semana"
+msgstr ""
+
+#: src/filters.rs src/group.rs
+msgid "Este mes"
+msgstr ""
+
+#: src/filters.rs src/group.rs
+msgid "Este año"
+msgstr ""
+
+#: src/filters.rs
+msgid "Antes de este año"
+msgstr ""
+
+#: src/filters.rs
+msgid "Cualquier tamaño"
+msgstr ""
+
+#: src/filters.rs src/group.rs
+msgid "Vacío"
+msgstr ""
+
+#: src/filters.rs
+msgid "Pequeño (hasta 1 MB)"
+msgstr ""
+
+#: src/filters.rs src/group.rs
+msgid "Mediano (1 - 128 MB)"
+msgstr ""
+
+#: src/filters.rs src/group.rs
+msgid "Grande (128 MB - 1 GB)"
+msgstr ""
+
+#: src/filters.rs
+msgid "Enorme (más de 1 GB)"
+msgstr ""
+
 #: src/group.rs
 msgid "Agrupar por fecha"
 msgstr ""
@@ -151,23 +231,7 @@ msgid "Más adelante"
 msgstr ""
 
 #: src/group.rs
-msgid "Hoy"
-msgstr ""
-
-#: src/group.rs
-msgid "Ayer"
-msgstr ""
-
-#: src/group.rs
-msgid "Esta semana"
-msgstr ""
-
-#: src/group.rs
 msgid "La semana pasada"
-msgstr ""
-
-#: src/group.rs
-msgid "Este mes"
 msgstr ""
 
 #: src/group.rs
@@ -175,15 +239,7 @@ msgid "El mes pasado"
 msgstr ""
 
 #: src/group.rs
-msgid "Este año"
-msgstr ""
-
-#: src/group.rs
 msgid "Hace mucho tiempo"
-msgstr ""
-
-#: src/group.rs
-msgid "Carpetas"
 msgstr ""
 
 #: src/group.rs
@@ -195,23 +251,11 @@ msgid "Enorme (1 - 4 GB)"
 msgstr ""
 
 #: src/group.rs
-msgid "Grande (128 MB - 1 GB)"
-msgstr ""
-
-#: src/group.rs
-msgid "Mediano (1 - 128 MB)"
-msgstr ""
-
-#: src/group.rs
 msgid "Pequeño (16 KB - 1 MB)"
 msgstr ""
 
 #: src/group.rs
 msgid "Diminuto (0 - 16 KB)"
-msgstr ""
-
-#: src/group.rs
-msgid "Vacío"
 msgstr ""
 
 #: src/ops.rs
@@ -228,6 +272,18 @@ msgstr ""
 
 #: src/ops.rs
 msgid "el destino tiene ese nombre, pero uno es carpeta y el otro archivo"
+msgstr ""
+
+#: src/ops.rs
+msgid " - acceso directo"
+msgstr ""
+
+#: src/ops.rs
+msgid "este disco no admite accesos directos"
+msgstr ""
+
+#: src/ops.rs
+msgid "ya no es el mismo acceso directo"
 msgstr ""
 
 #: src/ops.rs
@@ -421,6 +477,79 @@ msgstr ""
 msgid "No hay vista previa disponible."
 msgstr ""
 
+#: src/progress_window.rs
+msgid "Progreso"
+msgstr ""
+
+#: src/quick.rs
+msgid "Vista rápida"
+msgstr ""
+
+#: src/rename.rs
+msgid "Dos elementos quedarían con este nombre."
+msgstr ""
+
+#: src/rename.rs
+msgid "Ya existe un elemento con este nombre."
+msgstr ""
+
+#: src/rename_dialog.rs
+msgid "Buscar y reemplazar"
+msgstr ""
+
+#: src/rename_dialog.rs
+msgid "Numerar"
+msgstr ""
+
+#: src/rename_dialog.rs
+msgid "Cómo"
+msgstr ""
+
+#: src/rename_dialog.rs
+msgid "Buscar (distingue mayúsculas)"
+msgstr ""
+
+#: src/rename_dialog.rs
+msgid "Reemplazar por"
+msgstr ""
+
+#: src/rename_dialog.rs
+msgid "Cambiar también las extensiones"
+msgstr ""
+
+#: src/rename_dialog.rs
+msgid "Nombre común"
+msgstr ""
+
+#: src/rename_dialog.rs
+#, rust-format
+msgid "Cambiar el nombre de {n} elemento"
+msgid_plural "Cambiar el nombre de {n} elementos"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/rename_dialog.rs src/window.rs
+msgid "Cambiar"
+msgstr ""
+
+#: src/rename_dialog.rs src/window.rs
+msgid "Cancelar"
+msgstr ""
+
+#: src/rename_dialog.rs
+#, rust-format
+msgid "{n} nombre no se puede usar."
+msgid_plural "{n} nombres no se pueden usar."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/rename_dialog.rs
+#, rust-format
+msgid "Cambiará {n} nombre."
+msgid_plural "Cambiarán {n} nombres."
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/sidebar.rs
 msgid "Este equipo"
 msgstr ""
@@ -431,6 +560,40 @@ msgstr ""
 
 #: src/sidebar.rs
 msgid "Sin montar: pulsa para montarlo y abrirlo"
+msgstr ""
+
+#: src/speed.rs src/window.rs
+msgid "Calculando…"
+msgstr ""
+
+#: src/speed.rs
+#, rust-format
+msgid "{size}/s"
+msgstr ""
+
+#: src/speed.rs
+msgid "quedan unos segundos"
+msgstr ""
+
+#: src/speed.rs
+#, rust-format
+msgid "quedan unos {n} s"
+msgstr ""
+
+#: src/speed.rs
+#, rust-format
+msgid "queda {n} min aprox."
+msgid_plural "quedan unos {n} min"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/speed.rs
+#, rust-format
+msgid "quedan unas {h} h {m} min"
+msgstr ""
+
+#: src/templates.rs
+msgid "Plantillas"
 msgstr ""
 
 #: src/window.rs
@@ -467,6 +630,18 @@ msgstr ""
 
 #: src/window.rs
 msgid "Actualizar (F5)"
+msgstr ""
+
+#: src/window.rs
+msgid "Filtros"
+msgstr ""
+
+#: src/window.rs
+msgid "Filtrar por tipo, fecha y tamaño"
+msgstr ""
+
+#: src/window.rs
+msgid "Quitar filtros"
 msgstr ""
 
 #: src/window.rs
@@ -515,6 +690,10 @@ msgstr ""
 
 #: src/window.rs
 msgid "Documento de texto"
+msgstr ""
+
+#: src/window.rs
+msgid "Abrir la carpeta de plantillas"
 msgstr ""
 
 #: src/window.rs
@@ -573,6 +752,10 @@ msgstr ""
 
 #: src/window.rs
 msgid "Elementos ocultos (Ctrl+H)"
+msgstr ""
+
+#: src/window.rs
+msgid "Recuperar las pestañas al abrir"
 msgstr ""
 
 #: src/window.rs
@@ -664,6 +847,10 @@ msgid "Comprimir…"
 msgstr ""
 
 #: src/window.rs
+msgid "Crear acceso directo"
+msgstr ""
+
+#: src/window.rs
 msgid "Copiar como ruta de acceso"
 msgstr ""
 
@@ -734,10 +921,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/window.rs
-msgid "Calculando…"
-msgstr ""
-
-#: src/window.rs
 #, rust-format
 msgid "{size} ({total} bytes)"
 msgstr ""
@@ -767,10 +950,6 @@ msgid "Moviendo {n} elemento a {folder}"
 msgid_plural "Moviendo {n} elementos a {folder}"
 msgstr[0] ""
 msgstr[1] ""
-
-#: src/window.rs
-msgid "Cancelar"
-msgstr ""
 
 #: src/window.rs
 msgid "Error interno: la operación no terminó"
@@ -863,6 +1042,10 @@ msgid "Restaurando"
 msgstr ""
 
 #: src/window.rs
+msgid "Creando accesos directos"
+msgstr ""
+
+#: src/window.rs
 msgid "No hay nada que deshacer"
 msgstr ""
 
@@ -933,7 +1116,20 @@ msgid "Comprimir"
 msgstr ""
 
 #: src/window.rs
-msgid "Cambiar"
+msgid "Cambiando nombres"
+msgstr ""
+
+#: src/window.rs
+msgid "Crear"
+msgstr ""
+
+#: src/window.rs
+msgid "Nuevo documento"
+msgstr ""
+
+#: src/window.rs
+#, rust-format
+msgid "Creando «{name}»"
 msgstr ""
 
 #: src/window.rs
@@ -942,12 +1138,4 @@ msgstr ""
 
 #: src/window.rs
 msgid "Documento de texto.txt"
-msgstr ""
-
-#: src/window.rs
-msgid "Nuevo documento"
-msgstr ""
-
-#: src/window.rs
-msgid "Crear"
 msgstr ""

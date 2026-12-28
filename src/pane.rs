@@ -1,6 +1,7 @@
 //! Contenido de una pestaña: una carpeta, su historial y sus vistas de detalles y cuadrícula.
 
 use crate::entry::{self, Entry, FileItem};
+use crate::filters::{self, Filters};
 use crate::search::{self, Search};
 use crate::group::{self, Group, Grouping};
 use crate::{home, i18n, mark, pins, tr};
@@ -86,6 +87,7 @@ pub struct Pane {
     restoring: Cell<bool>,
     query: RefCell<String>,
     words: Rc<RefCell<Vec<String>>>,
+    filters: Rc<Cell<Filters>>,
     search: RefCell<Option<Search>>,
     searching: Cell<bool>,
     search_id: Cell<u64>,
@@ -125,7 +127,10 @@ impl Pane {
         let store = gio::ListStore::new::<FileItem>();
         let deep = gio::ListStore::new::<FileItem>();
         let words = Rc::new(RefCell::new(Vec::new()));
+        let filters = Rc::new(Cell::new(Filters::default()));
         let filter = gtk::CustomFilter::new(glib::clone!(
+            #[strong]
+            filters,
             #[strong]
             words,
             #[strong]
@@ -133,11 +138,12 @@ impl Pane {
             move |object| {
                 let item = file_item(object);
                 // En Inicio se busca en la carpeta personal, no solo en los recientes.
-                if item.entry().used.is_some() && !words.borrow().is_empty() {
+                if item.entry().used.is_some() && (!words.borrow().is_empty() || !filters.get().is_empty()) {
                     return false;
                 }
                 (show_hidden.get() || !item.entry().hidden)
                     && search::matches(item.folded_name(), &words.borrow())
+                    && filters.get().matches(item.entry())
             }
         ));
         let columns = gtk::ColumnView::builder()
@@ -224,6 +230,7 @@ impl Pane {
                 restoring: Cell::new(false),
                 query: RefCell::default(),
                 words,
+                filters,
                 search: RefCell::default(),
                 searching: Cell::new(false),
                 search_id: Cell::new(0),
@@ -534,6 +541,7 @@ impl Pane {
         self.loaded.set(false);
         self.query.borrow_mut().clear();
         self.words.borrow_mut().clear();
+        self.filters.set(Filters::default());
         self.start_search(false);
         self.store.remove_all();
         self.filter.changed(gtk::FilterChange::Different);
@@ -776,6 +784,17 @@ impl Pane {
         }
     }
 
+    /// Selecciona solo el elemento anterior o el siguiente al primero de los elegidos.
+    pub fn step(&self, by: i32) {
+        let set = self.selection.selection();
+        if set.is_empty() {
+            return;
+        }
+        let next = set.minimum().saturating_add_signed(by).min(self.selection.n_items() - 1);
+        self.selection.select_item(next, true);
+        self.scroll_to(next);
+    }
+
     /// Escribir letras salta al primer elemento que empieza así.
     pub fn type_ahead(&self, c: char) {
         let now = glib::monotonic_time();
@@ -792,6 +811,15 @@ impl Pane {
         if let Some(i) = hit {
             self.selection.select_item(i, true);
             self.scroll_to(i);
+        }
+    }
+
+    /// Deja el foco del teclado en lo seleccionado, no donde estuviera antes.
+    pub fn focus_selection(&self) {
+        self.focus();
+        let set = self.selection.selection();
+        if !set.is_empty() {
+            self.scroll_to(set.minimum());
         }
     }
 
@@ -825,7 +853,19 @@ impl Pane {
     }
 
     pub fn is_searching(&self) -> bool {
-        !self.words.borrow().is_empty()
+        !self.words.borrow().is_empty() || !self.filters.get().is_empty()
+    }
+
+    pub fn filters(&self) -> filters::Choice {
+        self.filters.get().choice
+    }
+
+    pub fn set_filters(self: &Rc<Self>, choice: filters::Choice) {
+        if choice != self.filters() {
+            self.filters.set(Filters::new(choice));
+            self.start_search(false);
+            self.refilter();
+        }
     }
 
     /// Aviso para la barra de estado.
@@ -845,7 +885,7 @@ impl Pane {
         let words = self.words.borrow().clone();
         let path = self.path();
         // La Papelera ya reúne varias carpetas y dentro de lo borrado no se busca.
-        let active = !words.is_empty() && path != crate::ops::trash_files_dir();
+        let active = self.is_searching() && path != crate::ops::trash_files_dir();
         self.show_location(active);
         self.searching.set(active);
         if !active {
@@ -855,7 +895,8 @@ impl Pane {
         }
         let id = self.search_id.get() + 1;
         self.search_id.set(id);
-        self.search.replace(Some(Search::start(self.base(), words, self.show_hidden.get(), self.is_home())));
+        let (hidden, top) = (self.show_hidden.get(), self.is_home());
+        self.search.replace(Some(Search::start(self.base(), words, self.filters.get(), hidden, top)));
         let weak = Rc::downgrade(self);
         let mut held = Vec::new();
         let mut fresh = true;

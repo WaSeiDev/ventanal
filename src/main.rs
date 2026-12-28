@@ -2,6 +2,7 @@ mod archive;
 mod conflict;
 mod entry;
 mod filemanager;
+mod filters;
 mod group;
 mod home;
 mod i18n;
@@ -10,10 +11,18 @@ mod ops;
 mod pane;
 mod pins;
 mod preview;
+mod progress_window;
+mod quick;
+mod rename;
+mod rename_dialog;
 mod sandbox;
 mod search;
+mod session;
 mod settings;
 mod sidebar;
+mod speed;
+mod suggest;
+mod templates;
 mod thumbs;
 mod window;
 
@@ -39,7 +48,7 @@ fn main() -> glib::ExitCode {
             gtk::style_context_add_provider_for_display(&display, &css, gtk::STYLE_PROVIDER_PRIORITY_USER + 1);
         }
     });
-    app.connect_activate(|app| window::Window::open(app, vec![home::page()]));
+    app.connect_activate(|app| window::Window::open(app, Vec::new()));
     app.connect_open(|app, files, _| {
         let paths: Vec<_> = files.iter().filter_map(|f| f.path()).collect();
         window::Window::open(app, paths);

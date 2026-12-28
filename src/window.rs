@@ -3,6 +3,7 @@
 use crate::archive::{self, Format};
 use crate::conflict::{self, Conflict};
 use crate::entry::{self, Entry};
+use crate::filters;
 use crate::group::{self, Group};
 use crate::home;
 use crate::i18n;
@@ -11,12 +12,20 @@ use crate::ops::{self, Kind, Outcome, Progress};
 use crate::pane::{COLUMNS, Event, Pane, ViewMode, drop_target};
 use crate::pins;
 use crate::preview::Preview;
+use crate::progress_window::ProgressWindow;
+use crate::quick::QuickLook;
+use crate::rename;
+use crate::rename_dialog;
+use crate::session;
 use crate::settings::Settings;
 use crate::sidebar::{self, Sidebar};
+use crate::speed::Speed;
+use crate::suggest::Suggestions;
+use crate::templates;
 use crate::{tr, trn};
 use adw::prelude::*;
 use gtk::{gdk, gio, glib, pango};
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::{Rc, Weak};
 use std::sync::Arc;
@@ -43,6 +52,10 @@ enum Undo {
     /// (ruta actual, ruta anterior)
     Move(Vec<(PathBuf, PathBuf)>),
     Trash(Vec<PathBuf>),
+    /// (acceso directo, destino)
+    Link(Vec<(PathBuf, PathBuf)>),
+    /// (nombre actual, nombre anterior), a deshacer todos a la vez
+    Rename(Vec<(PathBuf, PathBuf)>),
 }
 
 pub struct Window {
@@ -57,6 +70,8 @@ pub struct Window {
     pages: gtk::Stack,
     sidebar: Rc<Sidebar>,
     preview: Rc<Preview>,
+    /// La vista rápida, mientras está abierta.
+    quick: RefCell<Option<QuickLook>>,
     preview_split: gtk::Paned,
     preview_button: gtk::Button,
     preview_width: Cell<i32>,
@@ -67,7 +82,14 @@ pub struct Window {
     crumbs: gtk::Box,
     crumb_scroll: gtk::ScrolledWindow,
     path_entry: gtk::Entry,
+    suggestions: OnceCell<Rc<Suggestions>>,
     search: gtk::SearchEntry,
+    filter_button: gtk::Button,
+    filter_bar: gtk::Box,
+    /// Tipo, fecha y tamaño.
+    filter_picks: [gtk::DropDown; 3],
+    /// Mientras los botones se ponen al día no se aplica lo que dicen a medias.
+    syncing_filters: Cell<bool>,
     needs_selection: Vec<gtk::Button>,
     /// No sirven en Inicio, que no es una carpeta.
     needs_folder: [gtk::Button; 2],
@@ -75,11 +97,13 @@ pub struct Window {
     status: gtk::Label,
     free: gtk::Label,
     view_buttons: [gtk::Button; 2],
-    operations: gtk::Box,
+    operations: ProgressWindow,
     running: RefCell<Vec<Arc<Progress>>>,
     undo: RefCell<Vec<Undo>>,
     show_hidden: Rc<Cell<bool>>,
     view: Cell<ViewMode>,
+    /// Sus pestañas son las que se recuperarán: solo una ventana abierta sin pedir nada concreto.
+    keeps_session: Cell<bool>,
 }
 
 fn icon_button(icon: &str, tip: &str) -> gtk::Button {
@@ -112,7 +136,16 @@ fn paths(entries: &[Entry]) -> Vec<PathBuf> {
 
 impl Window {
     pub fn open(app: &adw::Application, paths: Vec<PathBuf>) {
+        // Con otra ventana abierta, recuperar las pestañas solo las duplicaría.
+        let plain = paths.is_empty() && app.windows().is_empty();
         let this = Self::build(app);
+        let restored = session::load().filter(|_| plain);
+        if let Some((tabs, active)) = &restored {
+            for path in tabs {
+                this.add_tab(path.clone());
+            }
+            this.select_tab(*active);
+        }
         for path in paths {
             let absolute = std::path::absolute(&path).unwrap_or(path);
             if home::is_page(&absolute) || absolute.is_dir() {
@@ -126,6 +159,9 @@ impl Window {
         if this.tabs.borrow().is_empty() {
             this.add_tab(home::page());
         }
+        // Ahora y no antes: a medio recuperar se guardaría una lista incompleta.
+        this.keeps_session.set(plain);
+        this.save_session();
         this.win.present();
         this.pane().focus();
     }
@@ -229,6 +265,22 @@ impl Window {
         let search = gtk::SearchEntry::builder().width_request(240).margin_start(6).build();
         search.add_css_class("search");
         nav.append(&search);
+        let filter_button = gtk::Button::with_label(tr!("Filtros"));
+        filter_button.add_css_class("flat");
+        filter_button.set_tooltip_text(Some(tr!("Filtrar por tipo, fecha y tamaño")));
+        nav.append(&filter_button);
+
+        let filter_bar = bar("filter-bar", 8);
+        let filter_picks = [&filters::KINDS[..], &filters::DATES[..], &filters::SIZES[..]].map(|names| {
+            let names: Vec<&str> = names.iter().map(|name| i18n::text(name)).collect();
+            let pick = gtk::DropDown::from_strings(&names);
+            filter_bar.append(&pick);
+            pick
+        });
+        let clear_filters = gtk::Button::with_label(tr!("Quitar filtros"));
+        clear_filters.add_css_class("flat");
+        filter_bar.append(&clear_filters);
+        filter_bar.set_visible(false);
 
         // Fila 3: comandos.
         let commands = bar("command-bar", 2);
@@ -265,6 +317,7 @@ impl Window {
         toggles.append(&icons);
         status_bar.append(&toggles);
 
+        let operations = ProgressWindow::new(&win);
         let this = Rc::new_cyclic(|me: &Weak<Window>| {
             let weak = me.clone();
             let sidebar = Sidebar::new(move |event| {
@@ -287,6 +340,7 @@ impl Window {
                 pages: gtk::Stack::new(),
                 sidebar,
                 preview: Preview::new(),
+                quick: RefCell::default(),
                 preview_split: gtk::Paned::new(gtk::Orientation::Horizontal),
                 preview_button,
                 preview_width: Cell::new(settings.preview_width),
@@ -297,18 +351,24 @@ impl Window {
                 crumbs,
                 crumb_scroll,
                 path_entry,
+                suggestions: OnceCell::new(),
                 search,
+                filter_button,
+                filter_bar,
+                filter_picks,
+                syncing_filters: Cell::new(false),
                 needs_selection: vec![cut.clone(), copy.clone(), trash.clone()],
                 needs_folder: [new_button.clone(), paste.clone()],
                 rename,
                 status,
                 free,
                 view_buttons: [details, icons],
-                operations: gtk::Box::new(gtk::Orientation::Vertical, 0),
+                operations,
                 running: RefCell::default(),
                 undo: RefCell::default(),
                 show_hidden: Rc::new(Cell::new(settings.show_hidden)),
                 view: Cell::new(settings.view),
+                keeps_session: Cell::new(false),
             }
         });
 
@@ -333,8 +393,8 @@ impl Window {
         layout.append(&handle);
         layout.append(&nav);
         layout.append(&commands);
+        layout.append(&this.filter_bar);
         layout.append(&paned);
-        layout.append(&this.operations);
         layout.append(&status_bar);
         this.toasts.set_child(Some(&layout));
         this.win.set_content(Some(&this.toasts));
@@ -347,6 +407,29 @@ impl Window {
         this.on(&this.forward, |w| w.pane().go_forward());
         this.on(&this.up, |w| w.pane().go_up());
         this.on(&refresh, |w| w.pane().load());
+        this.on(&this.filter_button, |w| {
+            // Ocultar la barra quita los filtros: activos y sin verse despistarían.
+            if w.filter_bar.is_visible() {
+                w.clear_filters();
+                w.filter_bar.set_visible(false);
+                w.pane().focus();
+            } else {
+                w.filter_bar.set_visible(true);
+                w.filter_picks[0].grab_focus();
+            }
+        });
+        this.on(&clear_filters, |w| {
+            w.clear_filters();
+            w.pane().focus();
+        });
+        for pick in &this.filter_picks {
+            let weak = this.me.clone();
+            pick.connect_selected_notify(move |_| {
+                if let Some(this) = weak.upgrade() {
+                    this.apply_filters();
+                }
+            });
+        }
         this.on(&cut, |w| w.copy_selection(Kind::Move));
         this.on(&copy, |w| w.copy_selection(Kind::Copy));
         this.on(&paste, |w| w.paste());
@@ -358,6 +441,19 @@ impl Window {
         this.menu_on(&new_button, |w, menu| {
             w.item(menu, "folder-new-symbolic", tr!("Carpeta"), tr!("Ctrl+Mayús+N"), true, |w| w.create(true));
             w.item(menu, "document-new-symbolic", tr!("Documento de texto"), "", true, |w| w.create(false));
+            menu.separator();
+            let templates = templates::all(&templates::folder());
+            if !templates.is_empty() {
+                let list = menu.scrolled();
+                for template in templates {
+                    let (icon, name) = (entry::icon(&template), entry::visible_name(&template.name));
+                    list.file(&icon, &name, w.act_from_menu(move |w| w.create_from(&template)));
+                }
+                menu.separator();
+            }
+            w.item(menu, "folder-templates-symbolic", tr!("Abrir la carpeta de plantillas"), "", true, |w| {
+                w.open_templates();
+            });
         });
         this.menu_on(&sort, |w, menu| w.fill_sort_menu(menu));
         this.menu_on(&view, |w, menu| w.fill_view_menu(menu));
@@ -456,11 +552,26 @@ impl Window {
                 this.go_to_typed(&entry.text());
             }
         });
+        let (resolve, hidden, open) = (self.me.clone(), self.show_hidden.clone(), self.me.clone());
+        let suggestions = Suggestions::attach(
+            &self.path_entry,
+            move |typed| resolve.upgrade().map(|this| this.typed_path(typed)).unwrap_or_default(),
+            move || hidden.get(),
+            move |text| {
+                if let Some(this) = open.upgrade() {
+                    this.go_to_typed(text);
+                }
+            },
+        );
+        let _ = self.suggestions.set(suggestions);
         let leave = gtk::EventControllerFocus::new();
         let weak = self.me.clone();
         leave.connect_leave(move |_| {
             if let Some(this) = weak.upgrade() {
                 this.address.set_visible_child_name("crumbs");
+                if let Some(suggestions) = this.suggestions.get() {
+                    suggestions.hide();
+                }
             }
         });
         self.path_entry.add_controller(leave);
@@ -482,10 +593,14 @@ impl Window {
         let apply = glib::clone!(
             #[weak(rename_to = win)]
             self.win,
+            #[weak(rename_to = floating)]
+            self.operations.win,
             move |style: &adw::StyleManager| {
                 let (add, remove) = if style.is_dark() { ("dark", "light") } else { ("light", "dark") };
-                win.add_css_class(add);
-                win.remove_css_class(remove);
+                for win in [win.upcast_ref::<gtk::Window>(), floating.upcast_ref()] {
+                    win.add_css_class(add);
+                    win.remove_css_class(remove);
+                }
             }
         );
         apply(&style);
@@ -512,6 +627,7 @@ impl Window {
                 preview_width: this.preview_width.get(),
             }
             .save();
+            this.save_session();
             keep.take();
             glib::Propagation::Proceed
         });
@@ -612,6 +728,10 @@ impl Window {
             (gdk::Key::v, true, false, false) => self.paste(),
             (gdk::Key::z, true, false, false) => self.undo_last(),
             (gdk::Key::a, true, false, false) => pane.select_all(),
+            // Escribiendo un nombre, el espacio es parte de él.
+            (gdk::Key::space, false, false, false) if in_files && !pane.typing() && !pane.selected().is_empty() => {
+                self.quick_look();
+            }
             (gdk::Key::F2, false, false, false) => self.rename_selected(),
             (gdk::Key::Delete | gdk::Key::KP_Delete, false, false, _) => self.delete_selected(shift),
             (gdk::Key::BackSpace, false, false, false) => pane.go_back(),
@@ -735,6 +855,7 @@ impl Window {
         self.view.set(pane.folder_mode());
         // Primero el texto de búsqueda propio de la pestaña, para no filtrar con el de otra.
         self.search.set_text(&pane.query());
+        self.sync_filters();
         self.sync_location();
         self.sync_status();
         pane.focus();
@@ -755,6 +876,26 @@ impl Window {
         self.select_tab(next);
         self.tab_box.remove(&tab.header);
         self.pages.remove(&tab.pane.root);
+        self.save_session();
+    }
+
+    /// Se guarda con cada cambio: al cerrar la sesión del escritorio nadie avisa a las ventanas.
+    fn save_session(&self) {
+        if self.keeps_session.get() && session::enabled() {
+            let tabs: Vec<PathBuf> = self.tabs.borrow().iter().map(|t| t.pane.path()).collect();
+            session::save(&tabs, self.current.get());
+        }
+    }
+
+    fn toggle_session(&self) {
+        let on = !session::enabled();
+        if on {
+            self.keeps_session.set(true);
+            session::save(&[self.pane().path()], 0);
+            self.save_session();
+        } else {
+            session::disable();
+        }
     }
 
     fn pane_event(self: &Rc<Self>, pane: &Rc<Pane>, event: Event) {
@@ -763,6 +904,7 @@ impl Window {
             Event::Navigated => {
                 if active {
                     self.search.set_text("");
+                    self.sync_filters();
                 }
                 self.sync_location();
             }
@@ -791,6 +933,33 @@ impl Window {
 
     // --- Barras ---
 
+    fn apply_filters(&self) {
+        if self.syncing_filters.get() {
+            return;
+        }
+        let [kind, date, size] = self.filter_picks.each_ref().map(gtk::DropDown::selected);
+        self.pane().set_filters(filters::Choice { kind, date, size });
+    }
+
+    fn clear_filters(&self) {
+        for pick in &self.filter_picks {
+            pick.set_selected(0);
+        }
+    }
+
+    /// Los botones enseñan los filtros de la pestaña abierta.
+    fn sync_filters(&self) {
+        let choice = self.pane().filters();
+        self.syncing_filters.set(true);
+        for (pick, value) in self.filter_picks.iter().zip([choice.kind, choice.date, choice.size]) {
+            pick.set_selected(value);
+        }
+        self.syncing_filters.set(false);
+        if choice != filters::Choice::default() {
+            self.filter_bar.set_visible(true);
+        }
+    }
+
     fn sync_location(self: &Rc<Self>) {
         for tab in self.tabs.borrow().iter() {
             tab.label.set_label(&entry::folder_title(&tab.pane.path()));
@@ -810,6 +979,7 @@ impl Window {
             button.set_sensitive(!pane.is_home());
         }
         self.sidebar.set_current(&path);
+        self.save_session();
         self.address.set_visible_child_name("crumbs");
 
         while let Some(child) = self.crumbs.first_child() {
@@ -831,6 +1001,18 @@ impl Window {
             button.set_valign(gtk::Align::Center);
             let target = step.to_owned();
             self.on(&button, move |w| w.pane().navigate(target.clone()));
+            let middle = gtk::GestureClick::builder().button(gdk::BUTTON_MIDDLE).build();
+            let (weak, target) = (self.me.clone(), step.to_owned());
+            middle.connect_released(move |_, _, _, _| {
+                if let Some(this) = weak.upgrade() {
+                    this.add_tab(target.clone());
+                }
+            });
+            button.add_controller(middle);
+            if !home::is_page(step) {
+                let (weak, target) = (self.me.clone(), step.to_owned());
+                button.add_controller(drop_target(move || Some((weak.upgrade()?.pane(), target.clone()))));
+            }
             self.crumbs.append(&button);
         }
 
@@ -854,6 +1036,10 @@ impl Window {
         if self.preview.root.is_visible() {
             self.preview.show(selected.clone());
         }
+        if let Some(quick) = &*self.quick.borrow() {
+            // Si el archivo desaparece mientras se ve, no queda nada que enseñar.
+            if selected.is_empty() { quick.close() } else { quick.show(selected.clone()) }
+        }
         let mut text = trn!("{n} elemento", "{n} elementos", pane.count() as usize);
         if !selected.is_empty() {
             text += "   |   ";
@@ -869,7 +1055,7 @@ impl Window {
         for button in &self.needs_selection {
             button.set_sensitive(!selected.is_empty());
         }
-        self.rename.set_sensitive(selected.len() == 1);
+        self.rename.set_sensitive(!selected.is_empty());
         for (button, on) in self.view_buttons.iter().zip([
             pane.mode() == ViewMode::Details,
             pane.mode() != ViewMode::Details,
@@ -880,14 +1066,17 @@ impl Window {
 
     fn edit_path(&self) {
         let path = if self.pane().is_home() { glib::home_dir() } else { self.pane().path() };
-        self.path_entry.set_text(&path.to_string_lossy());
+        match self.suggestions.get() {
+            Some(suggestions) => suggestions.set_text(&path.to_string_lossy()),
+            None => self.path_entry.set_text(&path.to_string_lossy()),
+        }
         self.address.set_visible_child_name("entry");
         self.path_entry.grab_focus();
         self.path_entry.select_region(0, -1);
     }
 
-    fn go_to_typed(self: &Rc<Self>, text: &str) {
-        let text = text.trim();
+    /// La ruta que nombra un texto escrito en el campo, relativa a la carpeta abierta.
+    fn typed_path(&self, text: &str) -> PathBuf {
         let path = match text.strip_prefix('~') {
             Some(rest) => glib::home_dir().join(rest.trim_start_matches('/')),
             None if text.starts_with("file://") => gio::File::for_uri(text).path().unwrap_or_default(),
@@ -905,6 +1094,12 @@ impl Window {
                 other => clean.push(other),
             }
         }
+        clean
+    }
+
+    fn go_to_typed(self: &Rc<Self>, text: &str) {
+        let text = text.trim();
+        let clean = self.typed_path(text);
         if clean.is_dir() {
             self.pane().navigate(clean);
             self.address.set_visible_child_name("crumbs");
@@ -980,6 +1175,30 @@ impl Window {
         }
     }
 
+    fn quick_look(self: &Rc<Self>) {
+        let (step, closed) = (self.me.clone(), self.me.clone());
+        let quick = QuickLook::open(
+            &self.win,
+            self.pane().selected(),
+            move |by| {
+                if let Some(this) = step.upgrade() {
+                    this.pane().step(by);
+                }
+            },
+            move || {
+                // Puede cerrarse desde `sync_status`, que aún tiene la referencia tomada.
+                let closed = closed.clone();
+                glib::idle_add_local_once(move || {
+                    if let Some(this) = closed.upgrade() {
+                        this.quick.take();
+                        this.pane().focus_selection();
+                    }
+                });
+            },
+        );
+        self.quick.replace(Some(quick));
+    }
+
     fn set_group(self: &Rc<Self>, group: Option<Group>) {
         self.pane().set_group(group);
         self.sync_status();
@@ -1029,6 +1248,8 @@ impl Window {
         menu.separator();
         menu.choice(tr!("Panel de vista previa (Alt+P)"), self.preview.root.is_visible(), self.act(|w| w.toggle_preview()));
         menu.choice(tr!("Elementos ocultos (Ctrl+H)"), pane.hidden_shown(), self.act(|w| w.toggle_hidden()));
+        menu.separator();
+        menu.choice(tr!("Recuperar las pestañas al abrir"), session::enabled(), self.act(|w| w.toggle_session()));
     }
 
     fn context_menu(self: &Rc<Self>, x: f64, y: f64) {
@@ -1054,7 +1275,7 @@ impl Window {
             let row = menu.quick_row();
             menu.quick(&row, "edit-cut-symbolic", tr!("Cortar"), true, self.act(|w| w.copy_selection(Kind::Move)));
             menu.quick(&row, "edit-copy-symbolic", tr!("Copiar"), true, self.act(|w| w.copy_selection(Kind::Copy)));
-            menu.quick(&row, "document-edit-symbolic", tr!("Cambiar nombre"), one, self.act_from_menu(|w| w.rename_selected()));
+            menu.quick(&row, "document-edit-symbolic", tr!("Cambiar nombre"), true, self.act_from_menu(|w| w.rename_selected()));
             menu.quick(&row, "user-trash-symbolic", tr!("Eliminar"), true, self.act_from_menu(|w| w.delete_selected(false)));
             menu.separator();
             self.item(&menu, "document-open-symbolic", tr!("Abrir"), tr!("Intro"), true, |w| {
@@ -1096,6 +1317,7 @@ impl Window {
             });
             self.item(&menu, "media-zip-symbolic", tr!("Comprimir…"), "", true, |w| w.compress_selected(false));
             menu.separator();
+            self.item(&menu, "insert-link-symbolic", tr!("Crear acceso directo"), "", true, |w| w.link_selected());
             self.item(&menu, "edit-copy-symbolic", tr!("Copiar como ruta de acceso"), tr!("Ctrl+Mayús+C"), true, |w| {
                 w.copy_as_path();
             });
@@ -1409,12 +1631,29 @@ impl Window {
         progress: Arc<Progress>,
         job: impl FnOnce() -> Outcome + Send + 'static,
     ) -> Outcome {
-        let row = bar("operation", 12);
-        row.append(&gtk::Label::new(Some(title)));
-        let meter = gtk::ProgressBar::builder().hexpand(true).valign(gtk::Align::Center).build();
+        let row = gtk::Box::new(gtk::Orientation::Vertical, 6);
+        row.add_css_class("operation");
+        let line = |text: &str| {
+            let label = gtk::Label::builder()
+                .label(text)
+                .xalign(0.0)
+                .ellipsize(pango::EllipsizeMode::Middle)
+                .max_width_chars(48)
+                .build();
+            row.append(&label);
+            label
+        };
+        line(title);
+        let meter = gtk::ProgressBar::new();
         row.append(&meter);
+        // Solo al copiar: qué archivo, a qué velocidad y cuánto falta.
+        let (file, pace) = (line(""), line(""));
+        for label in [&file, &pace] {
+            label.add_css_class("operation-details");
+            label.set_visible(false);
+        }
         let cancel = gtk::Button::with_label(tr!("Cancelar"));
-        cancel.add_css_class("flat");
+        cancel.set_halign(gtk::Align::End);
         let stop = progress.clone();
         cancel.connect_clicked(move |button| {
             stop.cancel.store(true, Relaxed);
@@ -1422,22 +1661,39 @@ impl Window {
         });
         row.append(&cancel);
         row.set_visible(false);
-        self.operations.append(&row);
+        self.operations.add(&row);
         self.running.borrow_mut().push(progress.clone());
 
         let (shown, watched) = (row.downgrade(), progress.clone());
         let ticks = Cell::new(0);
+        let mut speed = Speed::default();
+        let window = self.me.clone();
         glib::timeout_add_local(Duration::from_millis(100), move || {
             let Some(row) = shown.upgrade().filter(|r| r.parent().is_some()) else {
                 return glib::ControlFlow::Break;
             };
             ticks.set(ticks.get() + 1);
             row.set_visible(ticks.get() > 3);
-            let total = watched.total.load(Relaxed);
+            if ticks.get() == 4
+                && let Some(this) = window.upgrade()
+            {
+                this.operations.reveal();
+            }
+            let (total, done) = (watched.total.load(Relaxed), watched.done.load(Relaxed));
             if total > 0 {
-                meter.set_fraction((watched.done.load(Relaxed) as f64 / total as f64).min(1.0));
+                meter.set_fraction((done as f64 / total as f64).min(1.0));
             } else {
                 meter.pulse();
+            }
+            if watched.bytes.load(Relaxed) {
+                speed.add(glib::monotonic_time(), done);
+                // Dos veces por segundo: más a menudo no daría tiempo a leerlo.
+                if ticks.get() % 5 == 0 || !file.get_visible() {
+                    file.set_visible(true);
+                    pace.set_visible(true);
+                    file.set_label(&entry::visible_name(&watched.current()));
+                    pace.set_label(&speed.describe(total.saturating_sub(done)));
+                }
             }
             glib::ControlFlow::Continue
         });
@@ -1598,6 +1854,20 @@ impl Window {
         });
     }
 
+    fn link_selected(self: &Rc<Self>) {
+        let targets = paths(&self.pane().selected());
+        let this = self.clone();
+        glib::spawn_future_local(async move {
+            let mut outcome =
+                this.run(tr!("Creando accesos directos"), Arc::default(), move || ops::link(&targets)).await;
+            let linked = std::mem::take(&mut outcome.linked);
+            if !linked.is_empty() {
+                this.undo.borrow_mut().push(Undo::Link(linked));
+            }
+            this.finish(&outcome);
+        });
+    }
+
     fn undo_last(self: &Rc<Self>) {
         let Some(last) = self.undo.borrow_mut().pop() else {
             return self.toast(tr!("No hay nada que deshacer"));
@@ -1621,6 +1891,24 @@ impl Window {
                     this.restore(found);
                 });
             }
+            Undo::Link(links) => {
+                let this = self.clone();
+                glib::spawn_future_local(async move {
+                    let outcome = this
+                        .run(tr!("Deshaciendo"), Arc::default(), move || {
+                            let mut out = Outcome::default();
+                            for (link, target) in links {
+                                if let Err(e) = ops::unlink(&link, &target) {
+                                    out.errors.push(ops::describe(&link, &e));
+                                }
+                            }
+                            out
+                        })
+                        .await;
+                    this.finish(&outcome);
+                });
+            }
+            Undo::Rename(pairs) => self.apply_names(pairs, false),
             Undo::Move(pairs) => {
                 let this = self.clone();
                 let mut back = pairs.clone();
@@ -1882,7 +2170,7 @@ impl Window {
 
     fn rename_selected(self: &Rc<Self>) {
         let selected = self.pane().selected();
-        let [entry] = selected.as_slice() else { return };
+        let [entry] = selected.as_slice() else { return self.rename_many(selected) };
         let (entry, this) = (entry.clone(), self.clone());
         glib::spawn_future_local(async move {
             let Some(name) = this.ask_name(tr!("Cambiar nombre"), tr!("Cambiar"), &entry.name, entry.is_dir).await else {
@@ -1901,6 +2189,83 @@ impl Window {
                 Err(e) => this.toast(&ops::describe(&target, &e)),
             }
         });
+    }
+
+    fn rename_many(self: &Rc<Self>, selected: Vec<Entry>) {
+        if selected.is_empty() || self.pane().path() == ops::trash_files_dir() {
+            return;
+        }
+        // Una carpeta y algo de dentro (en una búsqueda) no pueden cambiar a la vez.
+        let outer = paths(&selected);
+        let items: Vec<rename::Item> = selected
+            .into_iter()
+            .filter(|e| outer.contains(&e.path))
+            .map(|e| rename::Item { path: e.path, name: e.name, is_dir: e.is_dir })
+            .collect();
+        let this = self.clone();
+        glib::spawn_future_local(async move {
+            if let Some(pairs) = rename_dialog::ask(&this.win, items).await {
+                this.apply_names(pairs, true);
+            }
+        });
+    }
+
+    /// Cambia los nombres. Con `remember`, se podrá deshacer.
+    fn apply_names(self: &Rc<Self>, pairs: Vec<(PathBuf, PathBuf)>, remember: bool) {
+        let this = self.clone();
+        glib::spawn_future_local(async move {
+            let title = if remember { tr!("Cambiando nombres") } else { tr!("Deshaciendo") };
+            let outcome = this.run(title, Arc::default(), move || rename::apply(&pairs)).await;
+            // Paso a paso, o un intercambio de nombres confundiría las carpetas ancladas.
+            for step in &outcome.moved {
+                this.followed(std::slice::from_ref(step));
+            }
+            if remember && !outcome.renamed.is_empty() {
+                let back = outcome.renamed.iter().map(|(from, to)| (to.clone(), from.clone())).collect();
+                this.undo.borrow_mut().push(Undo::Rename(back));
+            }
+            this.finish(&outcome);
+        });
+    }
+
+    fn create_from(self: &Rc<Self>, template: &Entry) {
+        let (this, template) = (self.clone(), template.clone());
+        let dir = self.pane().path();
+        glib::spawn_future_local(async move {
+            let free = ops::unique_path(&dir.join(&template.name), false, false);
+            let initial = free.file_name().unwrap_or_default().to_string_lossy().into_owned();
+            let Some(name) = this.ask_name(tr!("Nuevo documento"), tr!("Crear"), &initial, false).await else {
+                return;
+            };
+            let target = dir.join(&name);
+            let progress = Arc::new(Progress::default());
+            let shared = progress.clone();
+            let title = tr!("Creando «{name}»", name = entry::visible_name(&name));
+            let outcome = this
+                .run(&title, progress, move || {
+                    let mut out = Outcome::default();
+                    match templates::create(&template.path, &target, &shared) {
+                        Ok(()) => out.created.push(target),
+                        Err(_) if shared.cancel.load(Relaxed) => {}
+                        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                            out.errors.push(ops::describe(&target, &e));
+                        }
+                        Err(e) => out.errors.push(ops::describe(&template.path, &e)),
+                    }
+                    out
+                })
+                .await;
+            this.finish(&outcome);
+        });
+    }
+
+    /// Si la carpeta aún no existe, se crea: es donde hay que dejar las plantillas.
+    fn open_templates(self: &Rc<Self>) {
+        let folder = templates::folder();
+        match std::fs::create_dir_all(&folder) {
+            Ok(()) => self.pane().navigate(folder),
+            Err(e) => self.toast(&ops::describe(&folder, &e)),
+        }
     }
 
     fn create(self: &Rc<Self>, folder: bool) {

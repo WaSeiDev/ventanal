@@ -57,6 +57,8 @@ window.ventanal {
 .nav-bar { background: var(--w-layer); padding: 8px 10px; }
 .command-bar { background: var(--w-layer); padding: 4px 10px; border-top: 1px solid var(--w-line); border-bottom: 1px solid var(--w-line); }
 .command-bar separator { margin: 6px; }
+.filter-bar { background: var(--w-layer); padding: 4px 10px; border-bottom: 1px solid var(--w-line); }
+.ventanal .filter-bar dropdown > button { min-height: 26px; font-weight: normal; }
 .address, .ventanal entry.search {
   background: var(--w-field); border-radius: 4px; min-height: 32px;
   border: 1px solid var(--w-line); color: var(--w-text); box-shadow: none; outline: none;
@@ -118,7 +120,9 @@ window.ventanal {
 .status-bar { background: var(--w-content); border-top: 1px solid var(--w-line); padding: 2px 12px; font-size: 12px; color: var(--w-text2); }
 .ventanal .status-bar button.flat { min-height: 22px; min-width: 26px; }
 .ventanal .status-bar button.flat.active { background: var(--w-select); }
-.operation { background: var(--w-layer); padding: 8px 14px; border-top: 1px solid var(--w-line); }
+.operation { padding: 12px 18px 16px; }
+.operation + .operation { border-top: 1px solid var(--w-line); }
+.operation-details { font-size: 12px; color: var(--w-text2); }
 
 /* Menús */
 popover.w11-menu > contents {
@@ -126,6 +130,9 @@ popover.w11-menu > contents {
   border: 1px solid var(--w-line); padding: 4px; min-width: 240px;
 }
 .w11-menu separator { margin: 4px 0; }
+.w11-menu list { background: transparent; }
+.w11-menu row { padding: 6px 10px; border-radius: 4px; }
+.w11-menu row:selected { background: var(--w-select); color: var(--w-text); }
 .w11-menu .quick-row { padding: 2px 4px; }
 .ventanal .w11-menu button.flat.menu-item { padding: 0 10px; min-height: 32px; }
 .w11-menu .shortcut { color: var(--w-text2); font-size: 12px; }

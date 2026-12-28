@@ -14,11 +14,19 @@ de Windows.
 
 ## Qué hace
 
-- **Pestañas**, con arrastrar archivos de una a otra.
+- **Pestañas**, con arrastrar archivos de una a otra. En «Ver» se puede pedir que se recuperen al
+  volver a abrir.
 - **Miniaturas y vista previa** de imágenes, vídeos, PDF y texto.
+- **Vista rápida:** `Espacio` enseña el archivo en grande y las flechas pasan al siguiente.
 - **Página de Inicio** con carpetas ancladas y archivos recientes.
-- **Búsqueda** en subcarpetas y **grupos** por fecha, tipo o tamaño.
+- **Búsqueda** en subcarpetas, con filtros por tipo, fecha y tamaño, y **grupos** por fecha, tipo o tamaño.
 - **Comprimir y extraer:** crea ZIP, 7z, TAR.GZ y GZIP; abre también RAR y otros TAR.
+- **Copiar y mover** con una ventana flotante que muestra velocidad, tiempo restante y archivo actual.
+- **Accesos directos** (enlaces simbólicos) desde el menú contextual.
+- **Renombrar varios a la vez** (`F2`): buscar y reemplazar o numerar, viendo antes cómo queda.
+- **Barra de ruta:** clic central para abrir en otra pestaña, soltar archivos encima y sugerencias
+  al escribir.
+- **Plantillas:** «Nuevo» ofrece los archivos de tu carpeta Plantillas.
 - **Papelera**, también la de otros discos, y deshacer.
 - **Discos y USB** en el panel lateral, y «Mostrar en carpeta» desde otros programas.
 - En **español e inglés**.
@@ -69,6 +77,7 @@ Para probarlo sin instalar: `cargo run --release`, o `cargo run --release -- ~/D
 | Ctrl+C / X / V / Z | Copiar, cortar, pegar, deshacer |
 | Ctrl+Mayús+C | Copiar como ruta |
 | Ctrl+Mayús+N | Nueva carpeta |
+| Espacio | Vista rápida |
 | F2, Supr, Mayús+Supr | Renombrar, papelera, eliminar definitivamente |
 | Ctrl+H | Mostrar ocultos |
 | Arrastrar a una pestaña | Mover ahí; esperando encima, se abre |
@@ -120,11 +129,18 @@ Para añadir un idioma, por ejemplo francés:
 | `src/home.rs` | Página de Inicio y archivos recientes |
 | `src/pins.rs` | Carpetas ancladas a Acceso rápido |
 | `src/search.rs` | Búsqueda en subcarpetas |
+| `src/filters.rs` | Filtros de la búsqueda |
 | `src/preview.rs` | Panel de vista previa (los PDF necesitan `poppler`) |
+| `src/quick.rs` | Vista rápida |
 | `src/thumbs.rs` | Miniaturas y su caché |
 | `src/sandbox.rs` | Lectura de imágenes, vídeos y PDF en un proceso encerrado |
 | `src/window.rs` | Ventana, barras, atajos y acciones |
 | `src/sidebar.rs` | Panel lateral y discos |
+| `src/speed.rs` | Velocidad y tiempo restante de una copia |
+| `src/templates.rs` | Plantillas del menú «Nuevo» |
+| `src/rename.rs`, `rename_dialog.rs` | Renombrar varios elementos a la vez |
+| `src/session.rs` | Pestañas que se recuperan al volver a abrir |
+| `src/suggest.rs` | Sugerencias al escribir una ruta |
 | `src/style.css` | Todo el aspecto visual |
 
 ## Licencia

@@ -11,6 +11,7 @@ use std::os::fd::AsRawFd;
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -24,6 +25,11 @@ pub struct Progress {
     pub cancel: AtomicBool,
     pub total: AtomicU64,
     pub done: AtomicU64,
+    /// `total` y `done` son bytes copiados, así que se puede hablar de velocidad. Al comprimir
+    /// son un porcentaje.
+    pub bytes: AtomicBool,
+    /// Nombre del archivo que se está copiando.
+    current: Mutex<OsString>,
 }
 
 impl Progress {
@@ -33,6 +39,16 @@ impl Progress {
         }
         Ok(())
     }
+
+    fn enter(&self, file: &Path) {
+        if let (Ok(mut current), Some(name)) = (self.current.lock(), file.file_name()) {
+            name.clone_into(&mut current);
+        }
+    }
+
+    pub fn current(&self) -> String {
+        self.current.lock().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default()
+    }
 }
 
 #[derive(Default, Debug)]
@@ -41,6 +57,10 @@ pub struct Outcome {
     pub created: Vec<PathBuf>,
     /// Movimientos simples (sin reemplazar nada), que por tanto se pueden deshacer.
     pub moved: Vec<(PathBuf, PathBuf)>,
+    /// Accesos directos creados: (enlace, destino).
+    pub linked: Vec<(PathBuf, PathBuf)>,
+    /// Cambios de nombre en lote: (antes, después). `moved` lleva además los pasos intermedios.
+    pub renamed: Vec<(PathBuf, PathBuf)>,
     pub errors: Vec<String>,
     /// Archivos comprimidos que piden una contraseña.
     pub locked: Vec<PathBuf>,
@@ -87,14 +107,17 @@ pub fn unique_path(wanted: &Path, is_dir: bool, copy_suffix: bool) -> PathBuf {
     if !exists(wanted) {
         return wanted.to_owned();
     }
+    numbered(wanted, is_dir, if copy_suffix { tr!(" - copia") } else { "" })
+}
+
+/// Primera ruta libre con `suffix` detrás del nombre: "a - copia.txt", "a - copia (2).txt"…
+fn numbered(wanted: &Path, is_dir: bool, suffix: &str) -> PathBuf {
     let dir = wanted.parent().unwrap_or(Path::new("/"));
     let (stem, ext) = split_name(wanted.file_name().unwrap_or_default(), is_dir);
     let mut n = 1;
     loop {
         let mut name = stem.clone();
-        if copy_suffix {
-            name.push(tr!(" - copia"));
-        }
+        name.push(suffix);
         if n > 1 {
             name.push(format!(" ({n})"));
         }
@@ -158,7 +181,7 @@ impl Dir {
     }
 }
 
-fn copy_file(src: &Path, target: &Path, overwrite: bool, progress: &Progress) -> io::Result<()> {
+pub fn copy_file(src: &Path, target: &Path, overwrite: bool, progress: &Progress) -> io::Result<()> {
     // Si acaban de cambiarlo por un enlace no se sigue; si es por una tubería, no se queda esperando.
     let flags = (OFlags::NOFOLLOW | OFlags::NONBLOCK).bits() as i32;
     let mut input = OpenOptions::new().read(true).custom_flags(flags).open(src)?;
@@ -166,6 +189,7 @@ fn copy_file(src: &Path, target: &Path, overwrite: bool, progress: &Progress) ->
     if !meta.is_file() {
         return Err(invalid(tr!("es un archivo especial y no se puede copiar")));
     }
+    progress.enter(src);
     let tmp = temp_sibling(target);
     // Hasta tener los permisos del original, nadie más puede leer la copia.
     let mut output = OpenOptions::new().write(true).create_new(true).mode(0o600).open(&tmp)?;
@@ -266,6 +290,49 @@ fn move_tree(src: &Path, target: &Path, overwrite: bool, progress: &Progress) ->
     }
 }
 
+/// Crea al lado de cada elemento un enlace a él. Los enlaces, con su destino, quedan en `linked`.
+pub fn link(targets: &[PathBuf]) -> Outcome {
+    let mut out = Outcome::default();
+    for target in targets {
+        match link_one(target) {
+            Ok(link) => {
+                out.created.push(link.clone());
+                out.linked.push((link, target.clone()));
+            }
+            Err(e) => out.errors.push(describe(target, &e)),
+        }
+    }
+    out
+}
+
+fn link_one(target: &Path) -> io::Result<PathBuf> {
+    use rustix::io::Errno;
+    fs::symlink_metadata(target)?;
+    loop {
+        let link = numbered(target, is_real_dir(target), tr!(" - acceso directo"));
+        // Con la ruta completa, el enlace sigue sirviendo si después se lleva a otra carpeta.
+        match std::os::unix::fs::symlink(target, &link) {
+            Ok(()) => return Ok(link),
+            // Alguien ha creado ese nombre justo ahora: se prueba con el siguiente.
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {}
+            // Con EPERM contesta FAT; no es lo mismo que EACCES, la falta de permiso.
+            Err(e) if matches!(Errno::from_io_error(&e), Some(Errno::PERM | Errno::OPNOTSUPP | Errno::NOSYS)) => {
+                return Err(invalid(tr!("este disco no admite accesos directos")));
+            }
+            Err(e) => return Err(e),
+        }
+    }
+}
+
+/// Quita un enlace creado por `link`, si sigue siendo el mismo.
+pub fn unlink(link: &Path, target: &Path) -> io::Result<()> {
+    match fs::read_link(link) {
+        Ok(current) if current == target => fs::remove_file(link),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Err(e),
+        _ => Err(invalid(tr!("ya no es el mismo acceso directo"))),
+    }
+}
+
 /// Deshace un movimiento sin pisar nada que haya aparecido en el sitio original.
 pub fn move_back(from: &Path, to: &Path) -> io::Result<()> {
     if exists(to) {
@@ -357,9 +424,12 @@ pub fn transfer(kind: Kind, sources: &[PathBuf], dest: &Path, policy: Conflict, 
     let bytes = sources
         .iter()
         .filter(|src| kind == Kind::Copy || !same_device(src, dest))
+        // Lo que se va a omitir no cuenta, o el tiempo restante saldría de más.
+        .filter(|src| policy != Conflict::Skip || conflicts(std::slice::from_ref(src), dest).is_empty())
         .map(|src| tree_size(src, &progress.cancel))
         .sum();
     progress.total.store(bytes, Relaxed);
+    progress.bytes.store(bytes > 0, Relaxed);
     for src in sources {
         if progress.cancel.load(Relaxed) {
             break;
@@ -727,6 +797,19 @@ mod tests {
     }
 
     #[test]
+    fn progress_counts_what_is_copied() {
+        let e = env();
+        let sources = [put(&e.a.join("f"), "12345"), put(&e.a.join("d/g"), "123").parent().unwrap().to_owned()];
+        put(&e.b.join("f"), "viejo");
+        let progress = Progress::default();
+        transfer(Kind::Copy, &sources, &e.b, Conflict::Skip, &progress);
+        // «f» se omite: ni se copia ni se espera por él.
+        assert_eq!((progress.total.load(Relaxed), progress.done.load(Relaxed)), (3, 3));
+        assert!(progress.bytes.load(Relaxed));
+        assert_eq!(progress.current(), "g");
+    }
+
+    #[test]
     fn file_never_replaces_folder() {
         for kind in [Kind::Copy, Kind::Move] {
             let e = env();
@@ -766,6 +849,25 @@ mod tests {
         progress.cancel.store(true, Relaxed);
         assert!(copy_file(&src, &e.b.join("f"), true, &progress).is_err() || text(e.b.join("f")) == "nuevo");
         assert_eq!(fs::read_dir(&e.b).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn links_never_overwrite_and_can_be_undone() {
+        let e = env();
+        let file = put(&e.a.join("f.txt"), "x");
+        put(&e.a.join("f - acceso directo.txt"), "importante");
+        let out = link(&[file.clone(), e.b.clone(), e.a.join("no")]);
+        let (first, second) = (e.a.join("f - acceso directo (2).txt"), e.b.with_file_name("b - acceso directo"));
+        assert_eq!(out.created, [first.clone(), second.clone()]);
+        assert_eq!(out.errors.len(), 1);
+        assert_eq!(text(first.clone()), "x");
+        assert_eq!(text(e.a.join("f - acceso directo.txt")), "importante");
+        // Solo se quita lo que sigue siendo el enlace que se creó.
+        fs::remove_file(&second).unwrap();
+        put(&second, "otra cosa");
+        let undone: Vec<_> = out.linked.iter().map(|(link, target)| unlink(link, target).is_ok()).collect();
+        assert_eq!(undone, [true, false]);
+        assert!(!exists(&first) && file.exists() && second.exists());
     }
 
     #[test]
