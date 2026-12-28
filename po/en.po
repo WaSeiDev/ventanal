@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ventanal\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:51+0000\n"
+"POT-Creation-Date: 2026-12-28 00:03+0000\n"
 "PO-Revision-Date: 2026-12-27 21:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: English\n"
@@ -475,6 +475,10 @@ msgstr "The file is empty."
 #: src/preview.rs
 msgid "No hay vista previa disponible."
 msgstr "No preview available."
+
+#: src/progress_window.rs
+msgid "Progreso"
+msgstr "Progress"
 
 #: src/quick.rs
 msgid "Vista rápida"

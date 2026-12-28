@@ -120,7 +120,8 @@ window.ventanal {
 .status-bar { background: var(--w-content); border-top: 1px solid var(--w-line); padding: 2px 12px; font-size: 12px; color: var(--w-text2); }
 .ventanal .status-bar button.flat { min-height: 22px; min-width: 26px; }
 .ventanal .status-bar button.flat.active { background: var(--w-select); }
-.operation { background: var(--w-layer); padding: 8px 14px; border-top: 1px solid var(--w-line); }
+.operation { padding: 12px 18px 16px; }
+.operation + .operation { border-top: 1px solid var(--w-line); }
 .operation-details { font-size: 12px; color: var(--w-text2); }
 
 /* Menús */

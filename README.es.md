@@ -21,7 +21,7 @@ de Windows.
 - **Página de Inicio** con carpetas ancladas y archivos recientes.
 - **Búsqueda** en subcarpetas, con filtros por tipo, fecha y tamaño, y **grupos** por fecha, tipo o tamaño.
 - **Comprimir y extraer:** crea ZIP, 7z, TAR.GZ y GZIP; abre también RAR y otros TAR.
-- **Copiar y mover** con velocidad, tiempo restante y el archivo por el que va.
+- **Copiar y mover** con una ventana flotante que muestra velocidad, tiempo restante y archivo actual.
 - **Accesos directos** (enlaces simbólicos) desde el menú contextual.
 - **Renombrar varios a la vez** (`F2`): buscar y reemplazar o numerar, viendo antes cómo queda.
 - **Barra de ruta:** clic central para abrir en otra pestaña, soltar archivos encima y sugerencias

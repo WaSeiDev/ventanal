@@ -12,6 +12,7 @@ use crate::ops::{self, Kind, Outcome, Progress};
 use crate::pane::{COLUMNS, Event, Pane, ViewMode, drop_target};
 use crate::pins;
 use crate::preview::Preview;
+use crate::progress_window::ProgressWindow;
 use crate::quick::QuickLook;
 use crate::rename;
 use crate::rename_dialog;
@@ -96,7 +97,7 @@ pub struct Window {
     status: gtk::Label,
     free: gtk::Label,
     view_buttons: [gtk::Button; 2],
-    operations: gtk::Box,
+    operations: ProgressWindow,
     running: RefCell<Vec<Arc<Progress>>>,
     undo: RefCell<Vec<Undo>>,
     show_hidden: Rc<Cell<bool>>,
@@ -316,6 +317,7 @@ impl Window {
         toggles.append(&icons);
         status_bar.append(&toggles);
 
+        let operations = ProgressWindow::new(&win);
         let this = Rc::new_cyclic(|me: &Weak<Window>| {
             let weak = me.clone();
             let sidebar = Sidebar::new(move |event| {
@@ -361,7 +363,7 @@ impl Window {
                 status,
                 free,
                 view_buttons: [details, icons],
-                operations: gtk::Box::new(gtk::Orientation::Vertical, 0),
+                operations,
                 running: RefCell::default(),
                 undo: RefCell::default(),
                 show_hidden: Rc::new(Cell::new(settings.show_hidden)),
@@ -393,7 +395,6 @@ impl Window {
         layout.append(&commands);
         layout.append(&this.filter_bar);
         layout.append(&paned);
-        layout.append(&this.operations);
         layout.append(&status_bar);
         this.toasts.set_child(Some(&layout));
         this.win.set_content(Some(&this.toasts));
@@ -592,10 +593,14 @@ impl Window {
         let apply = glib::clone!(
             #[weak(rename_to = win)]
             self.win,
+            #[weak(rename_to = floating)]
+            self.operations.win,
             move |style: &adw::StyleManager| {
                 let (add, remove) = if style.is_dark() { ("dark", "light") } else { ("light", "dark") };
-                win.add_css_class(add);
-                win.remove_css_class(remove);
+                for win in [win.upcast_ref::<gtk::Window>(), floating.upcast_ref()] {
+                    win.add_css_class(add);
+                    win.remove_css_class(remove);
+                }
             }
         );
         apply(&style);
@@ -1626,43 +1631,54 @@ impl Window {
         progress: Arc<Progress>,
         job: impl FnOnce() -> Outcome + Send + 'static,
     ) -> Outcome {
-        let row = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        let row = gtk::Box::new(gtk::Orientation::Vertical, 6);
         row.add_css_class("operation");
-        let main = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-        main.append(&gtk::Label::new(Some(title)));
-        let meter = gtk::ProgressBar::builder().hexpand(true).valign(gtk::Align::Center).build();
-        main.append(&meter);
+        let line = |text: &str| {
+            let label = gtk::Label::builder()
+                .label(text)
+                .xalign(0.0)
+                .ellipsize(pango::EllipsizeMode::Middle)
+                .max_width_chars(48)
+                .build();
+            row.append(&label);
+            label
+        };
+        line(title);
+        let meter = gtk::ProgressBar::new();
+        row.append(&meter);
+        // Solo al copiar: qué archivo, a qué velocidad y cuánto falta.
+        let (file, pace) = (line(""), line(""));
+        for label in [&file, &pace] {
+            label.add_css_class("operation-details");
+            label.set_visible(false);
+        }
         let cancel = gtk::Button::with_label(tr!("Cancelar"));
-        cancel.add_css_class("flat");
+        cancel.set_halign(gtk::Align::End);
         let stop = progress.clone();
         cancel.connect_clicked(move |button| {
             stop.cancel.store(true, Relaxed);
             button.set_sensitive(false);
         });
-        main.append(&cancel);
-        row.append(&main);
-        // Debajo, solo al copiar: qué archivo, a qué velocidad y cuánto falta.
-        let details = gtk::Box::builder().spacing(12).visible(false).build();
-        details.add_css_class("operation-details");
-        let file =
-            gtk::Label::builder().xalign(0.0).hexpand(true).ellipsize(pango::EllipsizeMode::Middle).build();
-        let pace = gtk::Label::new(None);
-        details.append(&file);
-        details.append(&pace);
-        row.append(&details);
+        row.append(&cancel);
         row.set_visible(false);
-        self.operations.append(&row);
+        self.operations.add(&row);
         self.running.borrow_mut().push(progress.clone());
 
         let (shown, watched) = (row.downgrade(), progress.clone());
         let ticks = Cell::new(0);
         let mut speed = Speed::default();
+        let window = self.me.clone();
         glib::timeout_add_local(Duration::from_millis(100), move || {
             let Some(row) = shown.upgrade().filter(|r| r.parent().is_some()) else {
                 return glib::ControlFlow::Break;
             };
             ticks.set(ticks.get() + 1);
             row.set_visible(ticks.get() > 3);
+            if ticks.get() == 4
+                && let Some(this) = window.upgrade()
+            {
+                this.operations.reveal();
+            }
             let (total, done) = (watched.total.load(Relaxed), watched.done.load(Relaxed));
             if total > 0 {
                 meter.set_fraction((done as f64 / total as f64).min(1.0));
@@ -1672,8 +1688,9 @@ impl Window {
             if watched.bytes.load(Relaxed) {
                 speed.add(glib::monotonic_time(), done);
                 // Dos veces por segundo: más a menudo no daría tiempo a leerlo.
-                if ticks.get() % 5 == 0 || !details.is_visible() {
-                    details.set_visible(true);
+                if ticks.get() % 5 == 0 || !file.get_visible() {
+                    file.set_visible(true);
+                    pace.set_visible(true);
                     file.set_label(&entry::visible_name(&watched.current()));
                     pace.set_label(&speed.describe(total.saturating_sub(done)));
                 }
