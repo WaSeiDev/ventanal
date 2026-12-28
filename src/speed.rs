@@ -26,7 +26,7 @@ impl Speed {
         let (first, last) = (self.samples.front()?, self.samples.back()?);
         let elapsed = last.0 - first.0;
         let copied = last.1.saturating_sub(first.1);
-        (elapsed >= SECOND).then(|| (copied as f64 * SECOND as f64 / elapsed as f64) as u64)
+        (elapsed >= SECOND).then_some((copied as f64 * SECOND as f64 / elapsed as f64) as u64)
     }
 
     /// «35 MB/s · quedan unos 2 min», con `left` bytes por copiar.
